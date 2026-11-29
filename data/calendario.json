@@ -1,5 +1,5 @@
 {
- "version": "2026-11-24.1",
+ "version": "2026-11-29.1",
  "season": "2026-27",
  "note": "Horas oficiales hasta la jornada 16. tbc=true: hora por confirmar (fecha aproximada del fin de semana).",
  "jornadas": [
@@ -135,7 +135,11 @@
      "home": "Real Madrid",
      "away": "Alavés",
      "kickoff": "2026-11-28T21:00:00+01:00",
-     "tbc": false
+     "tbc": false,
+     "result": {
+      "h": 1,
+      "a": 2
+     }
     },
     {
      "home": "Celta",
