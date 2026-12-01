@@ -1,7 +1,7 @@
 {
- "version": "2026-11-30.1",
+ "version": "2026-12-01.1",
  "season": "2026-27",
- "note": "Horas oficiales hasta la jornada 16. tbc=true: hora por confirmar (fecha aproximada del fin de semana).",
+ "note": "Horas oficiales hasta la jornada 17. tbc=true: hora por confirmar (fecha aproximada del fin de semana).",
  "jornadas": [
   {
    "num": 11,
@@ -221,20 +221,20 @@
     {
      "home": "FC Barcelona",
      "away": "Real Sociedad",
-     "kickoff": "2026-12-20T21:00:00+01:00",
-     "tbc": true
+     "kickoff": "2026-12-19T21:00:00+01:00",
+     "tbc": false
     },
     {
      "home": "Celta",
      "away": "Atlético de Madrid",
-     "kickoff": "2026-12-20T21:00:00+01:00",
-     "tbc": true
+     "kickoff": "2026-12-20T16:15:00+01:00",
+     "tbc": false
     },
     {
      "home": "Deportivo",
      "away": "Real Madrid",
      "kickoff": "2026-12-20T21:00:00+01:00",
-     "tbc": true
+     "tbc": false
     }
    ]
   },
