@@ -415,10 +415,9 @@ async function seedNations() {
   await setJSON(P() + "jornadas", js);
 }
 // Más partidos para la jornada de la Nations League: viernes 13 (una sola vez)
-// Jornada mixta del 2/12 (La Porra): SOLO los 4 partidos de hoy (2 de Copa + 2 de Liga adelantados de la J23).
+// Jornada mixta del 2/12 (La Porra y Liga Democratic): SOLO los 4 partidos de hoy (2 de Copa + 2 de Liga adelantados de la J23).
 // Los partidos del fin de semana se quedan en la jornada 15, que pasa a ser la siguiente.
-async function seedMixta2612() {
-  if (LIGA().id !== "1") return;
+async function seedMixta2612() { // en las dos ligas (La Porra y Liga Democratic)
   if (await redis(["GET", P() + "mig:mixta2612"])) return;
   const js = await getJSON(P() + "jornadas", []);
   if (!js.some((j) => !j.extra && j.num === 15)) return;
