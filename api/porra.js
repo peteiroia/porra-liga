@@ -212,12 +212,12 @@ function regroup(jornadas) {
   const liga = jornadas.filter((j) => !j.extra);
   const med = (arr) => { const v = arr.slice().sort((a, b) => a - b); return v.length ? v[Math.floor((v.length - 1) / 2)] : null; };
   const center = {};
-  for (const j of liga) center[j.id] = med(j.matches.filter((m) => !m.cancelled && !m.movedFrom).map((m) => Date.parse(m.kickoff)).filter(Boolean))
+  for (const j of liga) center[j.id] = med(j.matches.filter((m) => !m.cancelled && !m.movedFrom && !m.comp).map((m) => Date.parse(m.kickoff)).filter(Boolean))
     ?? med(j.matches.map((m) => Date.parse(m.kickoff)).filter(Boolean));
   const DAY = 864e5;
   for (const j of liga) {
     for (const m of j.matches.slice()) {
-      const t = Date.parse(m.kickoff); if (!t || m.cancelled || m.result) continue;
+      const t = Date.parse(m.kickoff); if (!t || m.cancelled || m.result || m.comp) continue;
       let best = j, bd = Math.abs(t - (center[j.id] ?? t));
       for (const o of liga) { if (center[o.id] == null) continue; const dd = Math.abs(t - center[o.id]); if (dd + 2 * DAY < bd) { best = o; bd = dd; } }
       if (best !== j) {
@@ -267,7 +267,7 @@ async function syncCalendar(force) {
 const LIVE_LEAGUES = ["esp.1"];
 const EXTRA_LEAGUES = ["uefa.champions", "uefa.europa", "uefa.europa.conf", "esp.copa_del_rey", "esp.super_cup", "uefa.nations", "fifa.worldq.uefa", "fifa.world", "uefa.euro", "fifa.friendly"];
 const STOP = new Set(["fc", "cf", "rc", "cd", "ud", "sd", "sad", "club", "de", "del", "la", "el", "real", "ca", "rcd", "vigo", "balompie", "futbol", "the", "of"]);
-const ALIAS = { deportivo: "coruna", barca: "barcelona", bilbao: "athletic", vallecano: "rayo", santander: "racing", atletico: "atletico", atl: "atletico",
+const ALIAS = { arousa: "arosa", deportivo: "coruna", barca: "barcelona", bilbao: "athletic", vallecano: "rayo", santander: "racing", atletico: "atletico", atl: "atletico",
   espana: "spain", alemania: "germany", grecia: "greece", francia: "france", italia: "italy", inglaterra: "england", paises: "netherlands", holanda: "netherlands", croacia: "croatia",
   belgica: "belgium", suiza: "switzerland", escocia: "scotland", gales: "wales", turquia: "turkiye", turkey: "turkiye", noruega: "norway", suecia: "sweden", dinamarca: "denmark", brasil: "brazil", marruecos: "morocco", japon: "japan", mexico: "mexico" };
 const teamToks = (n) => {
@@ -324,7 +324,7 @@ async function liveUpdate(jornadas, force) {
   if (!force && !(await redis(["SET", P() + "live:lock", "1", "NX", "EX", "40"]))) return { live: liveMap, changed: false };
   // qué ligas y qué días hay que mirar
   const reqs = new Map();
-  for (const c of cands) for (const lg of c.j.extra ? EXTRA_LEAGUES : LIVE_LEAGUES) { const k = lg + "|" + etDate(c.ko); reqs.set(k, [lg, etDate(c.ko)]); }
+  for (const c of cands) for (const lg of c.j.extra ? EXTRA_LEAGUES : c.m.comp === "copa" ? ["esp.copa_del_rey"] : LIVE_LEAGUES) { const k = lg + "|" + etDate(c.ko); reqs.set(k, [lg, etDate(c.ko)]); }
   const evs = (await Promise.all([...reqs.values()].map(([lg, d]) => liveFetch(lg, d)))).flat();
   let changed = false;
   for (const { m, ko } of cands) {
@@ -415,6 +415,24 @@ async function seedNations() {
   await setJSON(P() + "jornadas", js);
 }
 // Más partidos para la jornada de la Nations League: viernes 13 (una sola vez)
+async function seedCopa2612() {
+  if (LIGA().id !== "1") return;
+  if (await redis(["GET", P() + "mig:copa2612"])) return;
+  const js = await getJSON(P() + "jornadas", []);
+  const j = js.find((x) => !x.extra && x.num === 15);
+  if (!j) return;
+  const ok = await redis(["SET", P() + "mig:copa2612", String(Date.now()), "NX"]);
+  if (!ok) return;
+  for (const [home, away, ko] of [["Portugalete", "Deportivo", "2026-12-02T19:00:00+01:00"], ["Arousa", "Celta", "2026-12-02T21:00:00+01:00"]])
+    if (!j.matches.some((m) => m.home === home && m.away === away)) j.matches.push({ id: crypto.randomBytes(5).toString("hex"), home, away, kickoff: new Date(ko).toISOString(), manual: true, comp: "copa" });
+  // Partidos de Liga adelantados a hoy (de la J23, por la Supercopa): también a esta jornada
+  const hoy = (m) => m.kickoff && m.kickoff.slice(0, 10) === "2026-12-02";
+  for (const o of js) if (!o.extra && o !== j) for (const m of o.matches.filter(hoy)) {
+    o.matches = o.matches.filter((x) => x !== m); m.movedFrom = m.movedFrom || o.num; j.matches.push(m);
+  }
+  j.matches.sort((a, b) => Date.parse(a.kickoff || 0) - Date.parse(b.kickoff || 0));
+  await setJSON(P() + "jornadas", js);
+}
 async function seedNations2() {
   const ok = await redis(["SET", P() + "mig:nations2611b", String(Date.now()), "NX"]);
   if (!ok) return;
@@ -433,6 +451,7 @@ async function loadAll() {
   await seedNations();
   await seedNations2();
   await syncCalendar();
+  await seedCopa2612();
   if (LIGA().desde) { // grupo que empieza más tarde: fuera las jornadas de Liga anteriores
     const js = await getJSON(P() + "jornadas", []);
     const f = js.filter((j) => j.extra || j.num >= LIGA().desde);
@@ -645,7 +664,7 @@ function buildState(me, data) {
       const mySc = m.cancelled ? null : scoreFor(myP, m, ec, j.extra);
       const ko = m.kickoff ? Date.parse(m.kickoff) : null;
       return {
-        id: m.id, home: m.home, away: m.away, kickoff: m.kickoff || null, result: m.cancelled ? null : m.result || null, tbc: !!m.tbc,
+        id: m.id, home: m.home, away: m.away, kickoff: m.kickoff || null, result: m.cancelled ? null : m.result || null, tbc: !!m.tbc, comp: m.comp || null,
         live: !m.result && !m.cancelled && data.live && data.live[m.id] ? data.live[m.id] : null,
         cancelled: !!m.cancelled, movedFrom: m.movedFrom || null,
         locked, started, status: matchStatus(j, m, now, curId),
@@ -1020,6 +1039,7 @@ async function handle(body) {
         const o = old[m.id];
         const out = o && o.result && !m.result ? { ...m, result: o.result } : { ...m };
         // si el admin cambia la hora, queda confirmada y el calendario automático ya no la toca
+        if (o && o.comp) out.comp = o.comp;
         if (o && o.kickoff === m.kickoff) { out.tbc = !!o.tbc; out.manual = !!o.manual; }
         else out.manual = true;
         return out;

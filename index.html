@@ -855,6 +855,7 @@ const KIT = [
   [/^italia$|^italy$/, "ITA", { st: ["#1c64c8"], band: ["#ffffff"], fg: "#fff" }],
   [/^portugal$/, "POR", { st: ["#c8102e"], band: ["#046a38"], fg: "#fff" }],
   [/^dinamarca$|^denmark$/, "DEN", { st: ["#c8102e"], band: ["#ffffff"], fg: "#fff" }],
+  [/portugalete/, "PTG", { st: ["#ffffff", "#1a1a1a"], n: 6, fg: "#1a1a1a" }],
   [/^paises bajos$|^holanda$|^netherlands$/, "NED", { st: ["#ff6c00"], band: ["#21468b"], fg: "#fff" }],
   [/^grecia$|^greece$/, "GRE", { st: ["#0d5eaf", "#ffffff"], n: 5, dir: "h", fg: "#fff" }],
   [/^serbia$/, "SRB", { st: ["#c6363c"], band: ["#0c4076", "#ffffff"], fg: "#fff" }],
@@ -1246,6 +1247,7 @@ function matchCard(j, m, drafts) {
   else if (st === "closed") chip = `<span class="chip warn">🔒 Cerrado</span>`;
   else if (st === "live") chip = `<span class="chip live">En juego${m.live && m.live.min ? " · " + esc(m.live.min) : ""}</span>`;
   else chip = `<span class="chip done">Final</span>`;
+  if (m.comp === "copa") chip = `<span class="chip" style="background:rgba(255,210,63,.16);color:#ffd23f;border-color:rgba(255,210,63,.5)">🏆 Copa del Rey</span> ` + chip;
 
   let center;
   if (st === "open") {
