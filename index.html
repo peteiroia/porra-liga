@@ -1308,8 +1308,8 @@ function myResources(extraX2 = 0) {
 }
 const liveM = (j) => j.matches.filter((m) => !m.cancelled);
 const jDone = (j) => liveM(j).length > 0 && liveM(j).every((m) => m.result);
-const jName = (j) => (j.extra ? `⭐ ${j.title || "Jornada extra"}` : `Jornada ${j.num}`);
-const jNameLow = (j) => (j.extra ? (j.title || "jornada extra") : `jornada ${j.num}`);
+const jName = (j) => (j.extra ? `⭐ ${j.title || "Jornada extra"}` : j.mixta ? "⚽🏆 Jornada mixta" : `Jornada ${j.num}`);
+const jNameLow = (j) => (j.extra ? (j.title || "jornada extra") : j.mixta ? "jornada mixta" : `jornada ${j.num}`);
 // ---------- Retos ----------
 function retosCard(j) {
   if (j.extra && !(S.data.liga && S.data.liga.retosExtra)) return `<div class="banner" style="border-color:rgba(255,214,102,.4)"><span style="font-size:24px">⭐</span><div><b>Jornada extra</b><span class="muted">Partido suelto: suma a la general. Se puede usar comodín, pero no hay retos ni bonus.</span></div></div>`;
@@ -1597,7 +1597,7 @@ function adminView() {
   <p class="dim" style="font-size:12px;margin:8px 2px 0">Los partidos de Madrid, Barça, Depor y Celta se cargan solos del calendario oficial. Puedes añadir partidos extra o cambiar horas editando una jornada.</p>` : ""}
   <h2 class="sec">Resultados</h2>
   ${js.length ? js.filter((j) => j.matches.some((m) => Date.parse(m.kickoff) <= now + 7 * 864e5)).reverse().map((j) => `<div class="card">
-    <div class="row" style="justify-content:space-between;margin-bottom:4px"><b class="cond" style="font-size:20px;text-transform:uppercase">${j.extra ? esc(jName(j)) : `Jornada ${j.num}`}${!j.extra && j.title ? ` · <span class="muted">${esc(j.title)}</span>` : ""}</b><button class="btn small" data-editj="${j.id}">Editar</button></div>
+    <div class="row" style="justify-content:space-between;margin-bottom:4px"><b class="cond" style="font-size:20px;text-transform:uppercase">${j.extra || j.mixta ? esc(jName(j)) : `Jornada ${j.num}`}${!j.extra && j.title ? ` · <span class="muted">${esc(j.title)}</span>` : ""}</b><button class="btn small" data-editj="${j.id}">Editar</button></div>
     ${j.matches.map((m) => {
       const started = Date.parse(m.kickoff) <= now;
       return `<div class="res-row"><div class="tm">${esc(m.home)} – ${esc(m.away)}<div class="dim" style="font-size:12px;text-transform:capitalize">${m.tbc ? "Hora por confirmar" : fmtWhen(m.kickoff)} · ${m.count} pronósticos</div></div>

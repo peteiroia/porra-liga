@@ -217,9 +217,9 @@ function regroup(jornadas) {
   const DAY = 864e5;
   for (const j of liga) {
     for (const m of j.matches.slice()) {
-      const t = Date.parse(m.kickoff); if (!t || m.cancelled || m.result || m.comp) continue;
+      const t = Date.parse(m.kickoff); if (!t || m.cancelled || m.result || m.comp || j.mixta) continue;
       let best = j, bd = Math.abs(t - (center[j.id] ?? t));
-      for (const o of liga) { if (center[o.id] == null) continue; const dd = Math.abs(t - center[o.id]); if (dd + 2 * DAY < bd) { best = o; bd = dd; } }
+      for (const o of liga) { if (center[o.id] == null || o.mixta) continue; const dd = Math.abs(t - center[o.id]); if (dd + 2 * DAY < bd) { best = o; bd = dd; } }
       if (best !== j) {
         j.matches = j.matches.filter((x) => x !== m);
         m.movedFrom = m.movedFrom || j.num;
@@ -415,6 +415,29 @@ async function seedNations() {
   await setJSON(P() + "jornadas", js);
 }
 // Más partidos para la jornada de la Nations League: viernes 13 (una sola vez)
+// Jornada mixta del 2/12 (La Porra): SOLO los 4 partidos de hoy (2 de Copa + 2 de Liga adelantados de la J23).
+// Los partidos del fin de semana se quedan en la jornada 15, que pasa a ser la siguiente.
+async function seedMixta2612() {
+  if (LIGA().id !== "1") return;
+  if (await redis(["GET", P() + "mig:mixta2612"])) return;
+  const js = await getJSON(P() + "jornadas", []);
+  if (!js.some((j) => !j.extra && j.num === 15)) return;
+  const ok = await redis(["SET", P() + "mig:mixta2612", String(Date.now()), "NX"]);
+  if (!ok) return;
+  const hoy = (m) => m.kickoff && m.kickoff.slice(0, 10) === "2026-12-02";
+  let mix = js.find((j) => j.mixta);
+  if (!mix) { mix = { id: crypto.randomBytes(5).toString("hex"), num: 14.5, mixta: true, title: "Liga + Copa del Rey", matches: [] }; js.push(mix); }
+  for (const o of js) if (!o.extra && o !== mix) for (const m of o.matches.filter(hoy)) {
+    o.matches = o.matches.filter((x) => x !== m);
+    if (!m.comp && !m.movedFrom) m.movedFrom = o.num;
+    mix.matches.push(m);
+  }
+  for (const [home, away, ko] of [["Portugalete", "Deportivo", "2026-12-02T19:00:00+01:00"], ["Arousa", "Celta", "2026-12-02T21:00:00+01:00"]])
+    if (!mix.matches.some((m) => m.home === home && m.away === away)) mix.matches.push({ id: crypto.randomBytes(5).toString("hex"), home, away, kickoff: new Date(ko).toISOString(), manual: true, comp: "copa" });
+  mix.matches.sort((a, b) => Date.parse(a.kickoff || 0) - Date.parse(b.kickoff || 0));
+  js.sort((a, b) => (a.extra ? 1000 : 0) + a.num - ((b.extra ? 1000 : 0) + b.num));
+  await setJSON(P() + "jornadas", js);
+}
 async function seedCopa2612() {
   if (LIGA().id !== "1") return;
   if (await redis(["GET", P() + "mig:copa2612"])) return;
@@ -452,6 +475,7 @@ async function loadAll() {
   await seedNations2();
   await syncCalendar();
   await seedCopa2612();
+  await seedMixta2612();
   if (LIGA().desde) { // grupo que empieza más tarde: fuera las jornadas de Liga anteriores
     const js = await getJSON(P() + "jornadas", []);
     const f = js.filter((j) => j.extra || j.num >= LIGA().desde);
@@ -643,7 +667,7 @@ function buildState(me, data) {
 
   const curId = currentJornadaId(jornadas, now);
   const outJ = jornadas.map((j) => ({
-    id: j.id, num: j.num, title: j.title || "", extra: !!j.extra, current: j.id === curId,
+    id: j.id, num: j.num, title: j.title || "", extra: !!j.extra, mixta: !!j.mixta, current: j.id === curId,
     myPleno: ((byKey[myKey] || {}).plenos || {})[j.id] || 0,
     lastBonus: (lastOf[j.id] || []).includes(myKey),
     winners: jWinners[j.id] || [], winPts: jTop[j.id] || 0,
