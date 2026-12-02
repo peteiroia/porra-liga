@@ -437,6 +437,31 @@ async function seedMixta2612() { // en las dos ligas (La Porra y Liga Democratic
   js.sort((a, b) => (a.extra ? 1000 : 0) + a.num - ((b.extra ? 1000 : 0) + b.num));
   await setJSON(P() + "jornadas", js);
 }
+// Restaurar los pronósticos de Diego que se perdieron con el cambio de jornada del 2/12 (La Porra, una sola vez)
+async function restaurarDiego2612() {
+  if (LIGA().id !== "1") return;
+  if (await redis(["GET", P() + "mig:diego2612"])) return;
+  const js = await getJSON(P() + "jornadas", []);
+  const mix = js.find((j) => j.mixta);
+  if (!mix) return;
+  const norm = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const keys = (await redis(["SMEMBERS", P() + "users"])) || [];
+  const cands = [];
+  for (const k of keys) { const u = await getJSON(P() + "user:" + k, null); if (!u) continue;
+    const d = norm(u.display), n = norm(u.username);
+    if (d === "diego" || n === "diego") cands.unshift({ k, exact: true }); else if (d.startsWith("diego") || n.startsWith("diego")) cands.push({ k, exact: false }); }
+  const exact = cands.filter((c) => c.exact);
+  const who = exact.length === 1 ? exact[0] : !exact.length && cands.length === 1 ? cands[0] : null;
+  if (!who) { console.error("restaurarDiego2612: no encuentro a un único Diego", cands); return; }
+  const find = (h, a) => mix.matches.find((m) => norm(m.home).includes(h) && norm(m.away).includes(a));
+  const pm = find("portugalete", "deportivo"), rm = find("real sociedad", "real madrid");
+  if (!pm || !rm) return;
+  if (!(await redis(["SET", P() + "mig:diego2612", String(Date.now()), "NX"]))) return;
+  let mine; try { mine = JSON.parse((await redis(["HGET", P() + "preds", who.k])) || "{}") || {}; } catch (e) { mine = {}; }
+  mine[pm.id] = { ...(mine[pm.id] || {}), h: 1, a: 3, at: Date.now() };
+  mine[rm.id] = { ...(mine[rm.id] || {}), h: 0, a: 3, at: Date.now() };
+  await redis(["HSET", P() + "preds", who.k, JSON.stringify(mine)]);
+}
 async function seedCopa2612() {
   if (LIGA().id !== "1") return;
   if (await redis(["GET", P() + "mig:copa2612"])) return;
@@ -475,6 +500,7 @@ async function loadAll() {
   await syncCalendar();
   await seedCopa2612();
   await seedMixta2612();
+  await restaurarDiego2612();
   if (LIGA().desde) { // grupo que empieza más tarde: fuera las jornadas de Liga anteriores
     const js = await getJSON(P() + "jornadas", []);
     const f = js.filter((j) => j.extra || j.num >= LIGA().desde);
