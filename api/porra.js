@@ -462,6 +462,30 @@ async function restaurarDiego2612() {
   mine[rm.id] = { ...(mine[rm.id] || {}), h: 0, a: 3, at: Date.now() };
   await redis(["HSET", P() + "preds", who.k, JSON.stringify(mine)]);
 }
+// Liga Democratic: el reto Pei–Peteiro se lanzó en la J15 antes de separar la jornada mixta del 2/12
+// y se quedó en la J15 (fin de semana). Se pasa a la jornada mixta para que cuente con los partidos de ese día.
+async function retoPeiPeteiro2612() {
+  if (LIGA().id !== "2") return;
+  if (await redis(["GET", P() + "mig:retoPei2612"])) return;
+  const js = await getJSON(P() + "jornadas", []);
+  const mix = js.find((j) => j.mixta), j15 = js.find((j) => !j.extra && j.num === 15);
+  if (!mix || !j15) return;
+  const norm = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const keys = (await redis(["SMEMBERS", P() + "users"])) || [];
+  const byName = {};
+  for (const k of keys) { const u = await getJSON(P() + "user:" + k, null); if (!u) continue; for (const n of [norm(u.display), norm(u.username)]) if (n) (byName[n] = byName[n] || new Set()).add(k); }
+  const one = (n) => (byName[n] && byName[n].size === 1 ? [...byName[n]][0] : null);
+  const a = one("pei"), b = one("peteiro");
+  if (!a || !b) { console.error("retoPeiPeteiro2612: no encuentro a Pei o a Peteiro"); return; }
+  const retos = await getJSON(P() + "retos", []);
+  const par = (r) => (r.from === a && r.to === b) || (r.from === b && r.to === a);
+  if (retos.some((r) => par(r) && r.jornada === mix.id)) { await redis(["SET", P() + "mig:retoPei2612", "ya-en-mixta"]); return; }
+  const r = retos.find((x) => par(x) && x.jornada === j15.id);
+  if (!r) { console.error("retoPeiPeteiro2612: no hay reto Pei–Peteiro en la J15"); return; }
+  if (!(await redis(["SET", P() + "mig:retoPei2612", String(Date.now()), "NX"]))) return;
+  r.jornada = mix.id; r.movido = "J15→mixta";
+  await setJSON(P() + "retos", retos);
+}
 async function seedCopa2612() {
   if (LIGA().id !== "1") return;
   if (await redis(["GET", P() + "mig:copa2612"])) return;
@@ -501,6 +525,7 @@ async function loadAll() {
   await seedCopa2612();
   await seedMixta2612();
   await restaurarDiego2612();
+  await retoPeiPeteiro2612();
   if (LIGA().desde) { // grupo que empieza más tarde: fuera las jornadas de Liga anteriores
     const js = await getJSON(P() + "jornadas", []);
     const f = js.filter((j) => j.extra || j.num >= LIGA().desde);
