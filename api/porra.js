@@ -466,24 +466,27 @@ async function restaurarDiego2612() {
 // y se quedó en la J15 (fin de semana). Se pasa a la jornada mixta para que cuente con los partidos de ese día.
 async function retoPeiPeteiro2612() {
   if (LIGA().id !== "2") return;
-  if (await redis(["GET", P() + "mig:retoPei2612"])) return;
+  if (await redis(["GET", P() + "mig:retoPei2612b"])) return;
   const js = await getJSON(P() + "jornadas", []);
-  const mix = js.find((j) => j.mixta), j15 = js.find((j) => !j.extra && j.num === 15);
-  if (!mix || !j15) return;
+  const mix = js.find((j) => j.mixta);
+  if (!mix) return;
   const norm = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
   const keys = (await redis(["SMEMBERS", P() + "users"])) || [];
-  const byName = {};
-  for (const k of keys) { const u = await getJSON(P() + "user:" + k, null); if (!u) continue; for (const n of [norm(u.display), norm(u.username)]) if (n) (byName[n] = byName[n] || new Set()).add(k); }
-  const one = (n) => (byName[n] && byName[n].size === 1 ? [...byName[n]][0] : null);
-  const a = one("pei"), b = one("peteiro");
-  if (!a || !b) { console.error("retoPeiPeteiro2612: no encuentro a Pei o a Peteiro"); return; }
+  const find = (n) => { const hit = []; for (const [k, u] of users) if (norm(u.display) === n || norm(u.username) === n) hit.push(k); return hit.length === 1 ? hit[0] : null; };
+  const users = [];
+  for (const k of keys) { const u = await getJSON(P() + "user:" + k, null); if (u) users.push([k, u]); }
+  const pei = find("pei"), pet = find("peteiro");
+  if (!pei || !pet) { console.error("retoPeiPeteiro2612: no encuentro a Pei o a Peteiro", users.map(([k, u]) => k + "/" + u.display)); return; }
+  if (!(await redis(["SET", P() + "mig:retoPei2612b", String(Date.now()), "NX"]))) return;
   const retos = await getJSON(P() + "retos", []);
-  const par = (r) => (r.from === a && r.to === b) || (r.from === b && r.to === a);
-  if (retos.some((r) => par(r) && r.jornada === mix.id)) { await redis(["SET", P() + "mig:retoPei2612", "ya-en-mixta"]); return; }
-  const r = retos.find((x) => par(x) && x.jornada === j15.id);
-  if (!r) { console.error("retoPeiPeteiro2612: no hay reto Pei–Peteiro en la J15"); return; }
-  if (!(await redis(["SET", P() + "mig:retoPei2612", String(Date.now()), "NX"]))) return;
-  r.jornada = mix.id; r.movido = "J15→mixta";
+  const par = (r) => (r.from === pei && r.to === pet) || (r.from === pet && r.to === pei);
+  if (retos.some((r) => par(r) && r.jornada === mix.id)) return; // ya está en la jornada mixta
+  const otro = retos.filter((r) => par(r) && r.jornada !== mix.id).sort((x, y) => (y.at || 0) - (x.at || 0))[0];
+  if (otro) { otro.movido = (otro.jornada || "") + "→mixta"; otro.jornada = mix.id; }
+  else { // no quedó guardado: se crea el reto en la jornada mixta (Pei retó a Peteiro)
+    const t0 = Math.min(...mix.matches.map((m) => Date.parse(m.kickoff) || Infinity));
+    retos.push({ id: crypto.randomBytes(4).toString("hex"), jornada: mix.id, from: pei, to: pet, at: (isFinite(t0) ? t0 : Date.now()) - 3600e3, restaurado: true });
+  }
   await setJSON(P() + "retos", retos);
 }
 async function seedCopa2612() {
