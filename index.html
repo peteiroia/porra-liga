@@ -948,7 +948,7 @@ function avatar(name, photo, cls = "") {
 // Escudo para quien no tiene foto: su color, un balón y su nombre arriba
 let crestN = 0;
 // Colores a medida de algunos escudos: arriba (nombre) y rayas verticales abajo
-const CREST_STYLE = { peteiro: { top: "#c9971c", textEdge: "#5a3a00", line: "#ffffff", ball: "#ffffff", ballLine: "#d4a017", ballEdge: "#d4a017", stripes: ["#ffffff", "#1f4fb8"] } };
+const CREST_STYLE = { peteiro: { top: "#0b1f4d", textEdge: "#050f26", line: "#ffffff", ball: "#ffffff", ballLine: "#d4a017", ballEdge: "#d4a017", stripes: ["#ffffff", "#1f4fb8"] } };
 function crestSVG(name) {
   const h = hashHue(name), id = "cr" + crestN++;
   const st = CREST_STYLE[String(name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase()];
