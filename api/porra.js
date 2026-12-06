@@ -489,17 +489,19 @@ async function retoPeiPeteiro2612() {
   }
   await setJSON(P() + "retos", retos);
 }
-// Foto de perfil de Peteiro: su escudo (una sola vez en cada liga donde exista ese usuario)
+// Peteiro ya no lleva la foto del escudo redondo: vuelve al escudo genérico (con sus colores, que pone la app).
+// Se quita la foto solo si es la del escudo redondo; se da por hecho cuando queda sin foto.
 async function escudoPeteiro() {
-  if (await redis(["GET", P() + "mig:escudoPeteiro"])) return;
+  if (await redis(["GET", P() + "mig:escudoPeteiroOff"])) return;
   const keys = (await redis(["SMEMBERS", P() + "users"])) || [];
   for (const k of keys) {
     const u = await getJSON(P() + "user:" + k, null);
     if (!u || ![u.username, u.display].some((x) => String(x || "").trim().toLowerCase() === "peteiro")) continue;
-    const ESC = require("./_escudo-peteiro.js");
-    // se da por hecho solo cuando la foto y su marca ya están guardadas (otra petición podría pisar la ficha)
-    if (u.photo && (await redis(["GET", P() + "avatar:" + k])) === ESC) { await redis(["SET", P() + "mig:escudoPeteiro", String(Date.now())]); return; }
-    await savePhoto(u, ESC);
+    const av = await redis(["GET", P() + "avatar:" + k]);
+    const esRedondo = av === require("./_escudo-peteiro.js");
+    if (!esRedondo && (!u.photo || av)) { await redis(["SET", P() + "mig:escudoPeteiroOff", String(Date.now())]); return; } // sin foto o con otra foto suya
+    if (esRedondo) await redis(["DEL", P() + "avatar:" + k]);
+    u.photo = 0; await setJSON(P() + "user:" + k, u);
     return;
   }
 }
