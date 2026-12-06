@@ -996,6 +996,11 @@ async function handle(body) {
   if (a === "state") return buildState(me, await loadAll());
 
   if (a === "photo") { await savePhoto(me, body.photo); return buildState(me, await loadAll()); }
+  if (a === "removePhoto") {
+    await redis(["DEL", P() + "avatar:" + keyName(me.username)]);
+    me.photo = 0; await setJSON(P() + "user:" + keyName(me.username), me);
+    return buildState(me, await loadAll());
+  }
 
   // Nombre de participante (el que ven los demás) + foto/logo
   if (a === "profile") {

@@ -2341,6 +2341,7 @@ function profileSheet() {
       <h2 class="cond" style="margin:10px 0 2px;font-size:26px">${esc(d.me.name)}</h2>
       <p class="muted" style="margin:0 0 14px">${(() => { const r = d.table.find((x) => x.name === d.me.name); return r ? `${r.pos}º · ${r.pts} puntos · ${r.exact} exactos` : ""; })()}</p></div>
     <div class="row"><label class="btn" style="flex:1">📷 Cambiar foto<input type="file" accept="image/*" id="pfFile" hidden></label><button class="btn" style="flex:1" id="pfName">✏️ Cambiar nombre</button></div>
+    ${d.me.photo ? `<button class="btn block" id="pfNoPhoto" style="margin-top:8px">🗑️ Quitar logo</button>` : ""}
     <p class="dim" style="font-size:12px;text-align:center;margin:8px 0 0">Usuario: ${esc(d.me.username)}</p>
     <div style="margin-top:12px">${myResources()}</div>
     <div class="card" style="margin-top:12px;padding:14px">
@@ -2356,6 +2357,11 @@ function profileSheet() {
     $("#pfFile", el).onchange = async (e) => {
       try { const ph = await shrinkPhoto(e.target.files[0]); setData(await api("photo", { photo: ph })); close(); render(); toast("¡Foto actualizada!"); }
       catch (err) { toast(err.message, true); }
+    };
+    const np = $("#pfNoPhoto", el);
+    if (np) np.onclick = async () => {
+      if (!confirm("¿Quitar tu foto/logo? Se verá el escudo con tu nombre.")) return;
+      try { setData(await api("removePhoto")); close(); render(); toast("Logo quitado"); } catch (err) { toast(err.message, true); }
     };
     const pb = $("#pfPush", el);
     if (pb) pb.onclick = async () => { pb.disabled = true; await enablePush(true); close(); };
