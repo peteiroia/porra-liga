@@ -1,7 +1,7 @@
 {
- "version": "2026-12-03.1",
+ "version": "2026-12-06.1",
  "season": "2026-27",
- "note": "Horas oficiales hasta la jornada 17. tbc=true: hora por confirmar (fecha aproximada del fin de semana).",
+ "note": "Horas oficiales hasta la jornada 18. tbc=true: hora por confirmar (fecha aproximada del fin de semana).",
  "jornadas": [
   {
    "num": 11,
@@ -170,7 +170,11 @@
      "home": "FC Barcelona",
      "away": "Celta",
      "kickoff": "2026-12-05T21:00:00+01:00",
-     "tbc": false
+     "tbc": false,
+     "result": {
+      "h": 4,
+      "a": 1
+     }
     },
     {
      "home": "Athletic Club",
@@ -182,7 +186,11 @@
      "home": "Racing de Santander",
      "away": "Deportivo",
      "kickoff": "2026-12-05T14:00:00+01:00",
-     "tbc": false
+     "tbc": false,
+     "result": {
+      "h": 1,
+      "a": 2
+     }
     }
    ]
   },
@@ -244,20 +252,20 @@
     {
      "home": "Real Madrid",
      "away": "Getafe",
-     "kickoff": "2027-01-03T21:00:00+01:00",
-     "tbc": true
+     "kickoff": "2027-01-03T16:15:00+01:00",
+     "tbc": false
     },
     {
      "home": "Celta",
      "away": "Deportivo",
      "kickoff": "2027-01-03T21:00:00+01:00",
-     "tbc": true
+     "tbc": false
     },
     {
      "home": "Espanyol",
      "away": "FC Barcelona",
-     "kickoff": "2027-01-03T21:00:00+01:00",
-     "tbc": true
+     "kickoff": "2027-01-02T21:00:00+01:00",
+     "tbc": false
     }
    ]
   },
