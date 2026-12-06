@@ -110,9 +110,11 @@ h2.sec .chip{font-family:Barlow;letter-spacing:0;text-transform:none}
 .av{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;font-family:"Barlow Condensed";font-weight:800;color:#fff;overflow:hidden;
   border:2px solid rgba(255,255,255,.75);box-shadow:0 2px 6px rgba(0,0,0,.35);background:#2b6f4b;font-size:15px}
 .av img{width:100%;height:100%;object-fit:cover;display:block}
+.av.avc{border-radius:0!important;border:0!important;background:none!important;box-shadow:none!important;overflow:visible;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))}
+.av.avc svg{width:100%;height:100%;display:block}
 .av.lg{width:84px;height:84px;font-size:32px;border-width:3px}
 .av.md{width:52px;height:52px;font-size:20px}
-.av.sm{width:26px;height:26px;font-size:11px;border-width:1.5px}
+.av.sm{width:47px;height:47px;font-size:19px;border-width:2px} /* logo de los participantes en listas: x1,8 */
 
 /* ---------- Login ---------- */
 .auth{max-width:420px;margin:8px auto 0}
@@ -157,7 +159,7 @@ h2.sec .chip{font-family:Barlow;letter-spacing:0;text-transform:none}
 .mfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:14px}
 .mypick b{font-family:"Barlow Condensed";font-size:18px}
 .others{margin-top:10px;display:grid;gap:6px}
-.orow{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.04)}
+.orow{display:flex;align-items:center;gap:12px;padding:7px 10px;border-radius:12px;background:rgba(255,255,255,.04)}
 .orow .nm{flex:1;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .orow .pk{font-family:"Barlow Condensed";font-weight:800;font-size:19px;min-width:44px;text-align:center}
 .x2btn{margin-top:10px;width:100%;border:1px dashed rgba(255,214,102,.45);background:rgba(255,214,102,.06);color:var(--gold);border-radius:12px;padding:9px;font-weight:700;font-size:14px}
@@ -181,7 +183,7 @@ h2.sec .chip{font-family:Barlow;letter-spacing:0;text-transform:none}
   background:linear-gradient(180deg,#fff6c8,#ffd65c 45%,#e8a61c 65%,#b0700a);-webkit-background-clip:text;background-clip:text;color:transparent}
 .fridama span{font-size:13px;color:var(--mut);font-weight:600}
 .grid th,.grid td{white-space:nowrap}
-.grid td.who{position:sticky;left:0;background:#0b2016;z-index:1;min-width:120px}
+.grid td.who{position:sticky;left:0;background:#0b2016;z-index:1;min-width:150px}
 .grid .mcol{font-size:10px;letter-spacing:.02em;text-transform:none;min-width:62px}
 .grid .mc{display:flex;justify-content:center;gap:2px;margin-bottom:3px}
 .grid .mc .crest{width:16px!important;height:16px!important;border-width:1px!important;box-shadow:none}
@@ -584,11 +586,11 @@ h2.sec .chip{font-family:Barlow;letter-spacing:0;text-transform:none}
 table.tbl{width:100%;border-collapse:collapse;font-size:15px}
 .tbl th{font-size:11px;color:var(--dim);font-weight:700;text-transform:uppercase;letter-spacing:.06em;text-align:center;padding:6px 4px;border-bottom:1px solid var(--line)}
 .tbl th:nth-child(2){text-align:left}
-.tbl td{padding:9px 4px;border-bottom:1px solid rgba(255,255,255,.05);text-align:center}
+.tbl td{padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.05);text-align:center}
 .tbl tr.me td{background:rgba(61,220,132,.08)}
 .tbl .pos{font-family:"Barlow Condensed";font-weight:800;font-size:19px;width:34px}
 .tbl .who{text-align:left}
-.tbl .who div{display:flex;align-items:center;gap:9px;min-width:0}
+.tbl .who div{display:flex;align-items:center;gap:11px;min-width:0}
 .tbl .who b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tbl .tot{font-family:"Barlow Condensed";font-weight:800;font-size:21px;color:var(--gold)}
 .mv{font-size:11px;font-weight:800;display:block;line-height:1}
@@ -649,7 +651,10 @@ table.tbl{width:100%;border-collapse:collapse;font-size:15px}
 .res-row .tm{flex:1;font-weight:600;font-size:14px;min-width:0}
 .res-row input{width:46px;height:42px;text-align:center;font-family:"Barlow Condensed";font-weight:800;font-size:22px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.3)}
 .urow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06)}
-.urow .nm{flex:1;font-weight:600}
+.urow .nm{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.urow .nm .dim{display:block;overflow:hidden;text-overflow:ellipsis}
+.urow .uact{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;flex:none;max-width:47%}
+.urow .uact .btn{white-space:nowrap;padding:6px 9px;font-size:13px}
 
 /* ---------- Barra inferior ---------- */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(3,10,7,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
@@ -938,8 +943,27 @@ function miniFlags() {
 /* ---------- Avatares ---------- */
 function avatar(name, photo, cls = "") {
   if (photo) return `<div class="av ${cls}"><img src="${API}?liga=${LIGA_ID}&avatar=${esc(photo)}" alt="" loading="lazy" onerror="this.remove()"></div>`;
-  const h = hashHue(name);
-  return `<div class="av ${cls}" style="background:linear-gradient(145deg,hsl(${h} 55% 45%),hsl(${(h + 40) % 360} 55% 30%))">${esc(initials(name).slice(0, 2))}</div>`;
+  return `<div class="av avc ${cls}">${crestSVG(name)}</div>`;
+}
+// Escudo para quien no tiene foto: su color, un balón y su nombre arriba
+let crestN = 0;
+function crestSVG(name) {
+  const h = hashHue(name), id = "cr" + crestN++;
+  const nm = String(name || "?").toUpperCase(), short = nm.length > 11 ? nm.slice(0, 10) + "." : nm;
+  const fs = short.length <= 4 ? 17 : short.length <= 7 ? 14 : 12, tl = Math.min(74, short.length * fs * .62);
+  return `<svg viewBox="0 0 100 112" aria-hidden="true"><defs>
+    <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(${h} 62% 50%)"/><stop offset="1" stop-color="hsl(${(h + 30) % 360} 60% 28%)"/></linearGradient>
+    <clipPath id="${id}c"><path d="M50 5 L91 17 V54 C91 81 72 98 50 107 C28 98 9 81 9 54 V17 Z"/></clipPath></defs>
+    <path d="M50 5 L91 17 V54 C91 81 72 98 50 107 C28 98 9 81 9 54 V17 Z" fill="url(#${id}g)"/>
+    <g clip-path="url(#${id}c)"><rect x="0" y="12" width="100" height="27" fill="rgba(0,0,0,.38)"/><path d="M0 39 H100" stroke="#ffd65c" stroke-width="2.5"/>
+      <path d="M50 39 V112" stroke="rgba(255,255,255,.12)" stroke-width="16"/></g>
+    <text x="50" y="${31 - (17 - fs) * .35}" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="${fs}" fill="#fff"${short.length > 3 ? ` textLength="${tl.toFixed(0)}" lengthAdjust="spacingAndGlyphs"` : ""}>${esc(short)}</text>
+    <g transform="translate(50 69)"><circle r="21" fill="#fff" stroke="#1b1b1b" stroke-width="3"/>
+      <path d="M0 -7.5 L7.1 -2.3 L4.4 6.1 L-4.4 6.1 L-7.1 -2.3 Z" fill="#1b1b1b"/>
+      <path d="M0 -7.5 V-18 M7.1 -2.3 L17 -6 M4.4 6.1 L10.5 15 M-4.4 6.1 L-10.5 15 M-7.1 -2.3 L-17 -6" stroke="#1b1b1b" stroke-width="2.4"/>
+      <path d="M-5 -20 L5 -20 L3 -16 L-3 -16 Z M15 -12 L20 -3 L17 -2 L14 -8 Z M-15 -12 L-20 -3 L-17 -2 L-14 -8 Z M9 17 L14 12 L16 15 L11 19 Z M-9 17 L-14 12 L-16 15 L-11 19 Z" fill="#1b1b1b"/></g>
+    <path d="M50 5 L91 17 V54 C91 81 72 98 50 107 C28 98 9 81 9 54 V17 Z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+  </svg>`;
 }
 // Reduce la foto en el propio móvil a 256×256 (recorte cuadrado centrado).
 // Admite fotos enormes del iPhone, HEIC y archivos sin tipo.
@@ -1628,10 +1652,10 @@ function adminView() {
   <div class="card"><p class="muted" style="font-size:14px;margin:0 0 10px">Borra todos los retos (lanzados, ganados y perdidos). Cada jugador vuelve a tener sus 10 retos y la clasificación se recalcula sin ellos.</p>
     <button class="btn danger block" id="resetRetos">♻️ Reiniciar todos los retos</button></div>
   <h2 class="sec">Jugadores <span class="chip">${d.users.length}</span></h2>
-  <div class="card">${d.users.map((u) => `<div class="urow">${avatar(u.name, u.photo, "sm")}<span class="nm">${esc(u.name)}${u.admin ? ` <span class="chip" style="color:var(--gold)">admin</span>` : ""}${u.username && u.username !== u.name ? `<br><span class="dim" style="font-size:12px;font-weight:500">usuario: ${esc(u.username)}</span>` : ""}</span>
-    <button class="btn small" data-gift="${esc(u.name)}" title="Regalar un comodín x2">🎁${u.bonusX2 ? " " + u.bonusX2 : ""}</button>
+  <div class="card">${d.users.map((u) => `<div class="urow">${avatar(u.name, u.photo, "sm")}<span class="nm">${esc(u.name)}${u.admin ? ` <span class="chip" style="color:var(--gold)">admin</span>` : ""}${u.username && u.username !== u.name ? `<span class="dim" style="font-size:12px;font-weight:500">usuario: ${esc(u.username)}</span>` : ""}</span>
+    <span class="uact"><button class="btn small" data-gift="${esc(u.name)}" title="Regalar un comodín x2">🎁${u.bonusX2 ? " " + u.bonusX2 : ""}</button>
     <button class="btn small" data-upin="${esc(u.name)}" title="Cambiar contraseña">🔑</button>
-    ${u.name !== d.me.name ? `<button class="btn small" data-uadm="${esc(u.name)}|${u.admin ? 0 : 1}">${u.admin ? "Quitar admin" : "Hacer admin"}</button><button class="btn small danger" data-udel="${esc(u.name)}">✕</button>` : ""}</div>`).join("")}</div>
+    ${u.name !== d.me.name ? `<button class="btn small" data-uadm="${esc(u.name)}|${u.admin ? 0 : 1}">${u.admin ? "Quitar admin" : "Hacer admin"}</button><button class="btn small danger" data-udel="${esc(u.name)}">✕</button>` : ""}</span></div>`).join("")}</div>
   <p class="dim" style="font-size:13px;text-align:center;margin-top:16px">Los partidos se abren solos 7 días antes y se cierran 1 minuto antes de empezar.<br>Los puntos se suman en cuanto pones el resultado.</p>`;
 }
 function collectEdit() {
