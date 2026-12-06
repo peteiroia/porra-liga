@@ -1465,7 +1465,7 @@ function tablaView(mode) {
       <td>${r.exact}</td><td>${r.jWins || 0}</td><td>${r.retoWins || 0}</td><td class="tot">${r.pts}</td></tr>`; }).join("")}</tbody></table>
     <div class="legend"><span>🎯 resultados exactos</span><span>🏆 veces campeón de jornada</span><span>⚔️ retos ganados</span><span>Los puntos incluyen comodines, bonus y retos · empate entre 2: retos entre ellos y luego exactos · entre 3 o más: exactos</span></div>
   </div>
-  ${done.length > 1 ? `<h2 class="sec">Jornada a jornada</h2><div class="card"><div class="scrollx"><table class="tbl matrix"><thead><tr><th>#</th><th>Jugador</th>${done.map((j) => `<th>${j.extra ? "⭐" : "J" + j.num}</th>`).join("")}<th>Total</th></tr></thead>
+  ${done.length > 1 ? `<h2 class="sec">Jornada a jornada</h2><div class="card"><div class="scrollx"><table class="tbl matrix"><thead><tr><th>#</th><th>Jugador</th>${done.map((j) => `<th>${j.extra ? "⭐" : j.mixta ? "Mixta" : "J" + j.num}</th>`).join("")}<th>Total</th></tr></thead>
     <tbody>${t.map((r) => {
       const best = (jid) => Math.max(...t.map((x) => x.byJ[jid] || 0));
       return `<tr class="${r.name === d.me.name ? "me" : ""}"><td class="pos">${r.pos}</td><td class="who"><div>${avatar(r.name, r.photo, "sm")}<b>${esc(r.name)}</b></div></td>${done.map((j) => {

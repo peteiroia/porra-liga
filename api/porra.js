@@ -489,6 +489,20 @@ async function retoPeiPeteiro2612() {
   }
   await setJSON(P() + "retos", retos);
 }
+// Foto de perfil de Peteiro: su escudo (una sola vez en cada liga donde exista ese usuario)
+async function escudoPeteiro() {
+  if (await redis(["GET", P() + "mig:escudoPeteiro"])) return;
+  const keys = (await redis(["SMEMBERS", P() + "users"])) || [];
+  for (const k of keys) {
+    const u = await getJSON(P() + "user:" + k, null);
+    if (!u || ![u.username, u.display].some((x) => String(x || "").trim().toLowerCase() === "peteiro")) continue;
+    const ESC = require("./_escudo-peteiro.js");
+    // se da por hecho solo cuando la foto y su marca ya están guardadas (otra petición podría pisar la ficha)
+    if (u.photo && (await redis(["GET", P() + "avatar:" + k])) === ESC) { await redis(["SET", P() + "mig:escudoPeteiro", String(Date.now())]); return; }
+    await savePhoto(u, ESC);
+    return;
+  }
+}
 async function seedCopa2612() {
   if (LIGA().id !== "1") return;
   if (await redis(["GET", P() + "mig:copa2612"])) return;
@@ -529,6 +543,7 @@ async function loadAll() {
   await seedMixta2612();
   await restaurarDiego2612();
   await retoPeiPeteiro2612();
+  await escudoPeteiro();
   if (LIGA().desde) { // grupo que empieza más tarde: fuera las jornadas de Liga anteriores
     const js = await getJSON(P() + "jornadas", []);
     const f = js.filter((j) => j.extra || j.num >= LIGA().desde);
