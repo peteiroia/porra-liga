@@ -948,7 +948,7 @@ function avatar(name, photo, cls = "") {
 // Escudo para quien no tiene foto: su color, un balón y su nombre arriba
 let crestN = 0;
 // Colores a medida de algunos escudos: arriba (nombre) y rayas verticales abajo
-const CREST_STYLE = { peteiro: { top: "#2e8b3e", stripes: ["#1f4fb8", "#ffffff"] } };
+const CREST_STYLE = { peteiro: { top: "#1f4fb8", line: "#2e8b3e", stripes: ["#ffffff", "#1f4fb8"] } };
 function crestSVG(name) {
   const h = hashHue(name), id = "cr" + crestN++;
   const st = CREST_STYLE[String(name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase()];
@@ -958,7 +958,7 @@ function crestSVG(name) {
     <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(${h} 62% 50%)"/><stop offset="1" stop-color="hsl(${(h + 30) % 360} 60% 28%)"/></linearGradient>
     <clipPath id="${id}c"><path d="M50 5 L91 17 V54 C91 81 72 98 50 107 C28 98 9 81 9 54 V17 Z"/></clipPath></defs>
     ${st ? `<g clip-path="url(#${id}c)">${Array.from({ length: 7 }, (_, i) => `<rect x="${i * 15 - 2.5}" y="0" width="15" height="112" fill="${st.stripes[i % st.stripes.length]}"/>`).join("")}
-      <rect x="0" y="0" width="100" height="39" fill="${st.top}"/><path d="M0 39 H100" stroke="#ffd65c" stroke-width="2.5"/></g>`
+      <rect x="0" y="0" width="100" height="39" fill="${st.top}"/><path d="M0 39.5 H100" stroke="${st.line || "#ffd65c"}" stroke-width="3.5"/></g>`
     : `<path d="M50 5 L91 17 V54 C91 81 72 98 50 107 C28 98 9 81 9 54 V17 Z" fill="url(#${id}g)"/>
     <g clip-path="url(#${id}c)"><rect x="0" y="12" width="100" height="27" fill="rgba(0,0,0,.38)"/><path d="M0 39 H100" stroke="#ffd65c" stroke-width="2.5"/>
       <path d="M50 39 V112" stroke="rgba(255,255,255,.12)" stroke-width="16"/></g>`}
