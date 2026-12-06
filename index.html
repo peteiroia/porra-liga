@@ -948,7 +948,7 @@ function avatar(name, photo, cls = "") {
 // Escudo para quien no tiene foto: su color, un balón y su nombre arriba
 let crestN = 0;
 // Colores a medida de algunos escudos: arriba (nombre) y rayas verticales abajo
-const CREST_STYLE = { peteiro: { top: "#1f4fb8", line: "#2e8b3e", stripes: ["#ffffff", "#1f4fb8"] } };
+const CREST_STYLE = { peteiro: { top: "#1f4fb8", line: "#2e8b3e", border: "#2e8b3e", stripes: ["#ffffff", "#1f4fb8"] } };
 function crestSVG(name) {
   const h = hashHue(name), id = "cr" + crestN++;
   const st = CREST_STYLE[String(name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase()];
@@ -967,7 +967,7 @@ function crestSVG(name) {
       <path d="M0 -7.5 L7.1 -2.3 L4.4 6.1 L-4.4 6.1 L-7.1 -2.3 Z" fill="#1b1b1b"/>
       <path d="M0 -7.5 V-18 M7.1 -2.3 L17 -6 M4.4 6.1 L10.5 15 M-4.4 6.1 L-10.5 15 M-7.1 -2.3 L-17 -6" stroke="#1b1b1b" stroke-width="2.4"/>
       <path d="M-5 -20 L5 -20 L3 -16 L-3 -16 Z M15 -12 L20 -3 L17 -2 L14 -8 Z M-15 -12 L-20 -3 L-17 -2 L-14 -8 Z M9 17 L14 12 L16 15 L11 19 Z M-9 17 L-14 12 L-16 15 L-11 19 Z" fill="#1b1b1b"/></g>
-    <path d="M50 5 L91 17 V54 C91 81 72 98 50 107 C28 98 9 81 9 54 V17 Z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M50 5 L91 17 V54 C91 81 72 98 50 107 C28 98 9 81 9 54 V17 Z" fill="none" stroke="${(st && st.border) || "#fff"}" stroke-width="${st && st.border ? 5 : 4}" stroke-linejoin="round"/>
   </svg>`;
 }
 // Reduce la foto en el propio móvil a 256×256 (recorte cuadrado centrado).
