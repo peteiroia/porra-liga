@@ -1554,7 +1554,7 @@ const withAlias = (n) => { const a = LIGA_ID === "1" && ALIAS[String(n).trim().t
 const fmtDia = (ms) => new Date(ms).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
 // Recuerdos de cada mes de la tortilla (solo La Porra): se muestran junto a su clasificación
 const RECUERDOS = { "2026-11": { img: "img/cuentas-tortilla.jpg?v=3", titulo: "Cuentas claras y tortilla sin cebolla", tag: "🏆 Gente cumplidora",
-  bocadillos: ["La tortilla entre tres… ¿y el IVA quién lo paga?", "Yo te hago un Bizum… el lunes 🙃", "Mierda… yo creo que esta gente me hizo trampas 🤨"],
+  bocadillos: ["La cuenta entre 3… ¿Y el IVA quién lo paga? Bah, se lo paso a mi abogado… 💼", "Yo te hago un Bizum… el lunes 🙃", "Mierda… yo creo que esta gente me hizo trampas 🤨"],
   texto: "Prometieron tortilla y cumplieron. Viernes 11 de diciembre de 2026: la primera tortilla de La Porra." } };
 function recuerdoTortilla(pid) {
   const R = LIGA_ID === "1" && RECUERDOS[pid];
@@ -2275,7 +2275,7 @@ function showCondenados() {
       <h2><span>Cuentas claras</span><span>y tortilla sin cebolla</span></h2>
       <p class="story cap2">Mientras tanto, en el Banco Central de La Porra…</p>
       <div class="cuentas"><img src="img/cuentas-tortilla.jpg?v=3" alt="Los tres haciendo cuentas para pagar la tortilla">
-        <span class="bub b1">La tortilla entre tres… ¿y el IVA quién lo paga?</span>
+        <span class="bub b1">La cuenta entre 3… ¿Y el IVA quién lo paga? Bah, se lo paso a mi abogado… 💼</span>
         <span class="bub b2">Yo te hago un Bizum… el lunes 🙃</span>
         <span class="bub b3">Mierda… yo creo que esta gente me hizo trampas 🤨</span>
         <span class="calc">🧾 ÷3</span>
