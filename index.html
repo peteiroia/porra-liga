@@ -686,48 +686,45 @@ nav.tabs button.on{color:var(--accent)}
 @keyframes megaBrillo{0%{left:-60%}60%,100%{left:130%}}
 @keyframes megaBote{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-6px) rotate(8deg)}}
 .portada{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));overflow-y:auto;background:radial-gradient(circle at 50% 30%,#3a1f5e 0,#160c2a 55%,#07040f 100%);animation:ptIn .45s ease-out}
-/* ---------- Portada heavy: los 3 condenados a traer la tortilla ---------- */
-.cnd{position:fixed;inset:0;z-index:10001;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#fff;font-family:Barlow,system-ui,sans-serif;
-  background:radial-gradient(ellipse at 50% 120%,#ff4d00 0%,#a10000 28%,#2a0000 55%,#050000 80%);animation:cdShake .6s cubic-bezier(.36,.07,.19,.97) .15s both}
-.cnd .fire{position:absolute;left:-10%;right:-10%;bottom:-6%;height:42%;pointer-events:none;filter:blur(6px);
-  background:radial-gradient(circle at 10% 100%,#ffcc00 0,#ff5a00 18%,transparent 40%),radial-gradient(circle at 30% 100%,#ffe066 0,#ff3d00 20%,transparent 42%),radial-gradient(circle at 52% 100%,#ffcc00 0,#ff4500 22%,transparent 46%),radial-gradient(circle at 74% 100%,#ffe066 0,#ff2a00 18%,transparent 42%),radial-gradient(circle at 92% 100%,#ffcc00 0,#ff5a00 20%,transparent 44%);
-  animation:cdFire 1.1s ease-in-out infinite alternate;opacity:.85}
-.cnd .bolt{position:absolute;inset:0;pointer-events:none;background:#fff;opacity:0;animation:cdBolt 5s infinite}
-.cnd .ember{position:absolute;bottom:-20px;width:6px;height:6px;border-radius:50%;background:#ffb300;box-shadow:0 0 10px 3px #ff5a00;animation:cdEmber linear infinite;pointer-events:none}
-.cnd .sk{position:absolute;pointer-events:none;opacity:.22;font-size:44px;animation:cdFloat 4s ease-in-out infinite}
-.cnd .x{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;z-index:5;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(0,0,0,.55);color:#fff;font-size:22px;line-height:40px;cursor:pointer}
+/* ---------- Portada cómic: «Me huele a tortilla» (tres cocineros épicos) ---------- */
+.cnd{position:fixed;inset:0;z-index:10001;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#111;font-family:Barlow,system-ui,sans-serif;background:#ffcc00;animation:hcIn .5s cubic-bezier(.2,1.4,.4,1) both}
+.cnd .rays{position:absolute;left:50%;top:42%;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;pointer-events:none;background:repeating-conic-gradient(#ff8c00 0 9deg,#ffcc00 9deg 18deg);animation:spin 50s linear infinite}
+.cnd .dots{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(180,0,0,.28) 1.6px,transparent 1.8px);background-size:9px 9px;-webkit-mask-image:radial-gradient(ellipse at 50% 45%,transparent 30%,#000 85%);mask-image:radial-gradient(ellipse at 50% 45%,transparent 30%,#000 85%)}
+.cnd .fly{position:absolute;pointer-events:none;font-size:34px;filter:drop-shadow(2px 2px 0 #111);animation:cdFloat 3.6s ease-in-out infinite}
+.cnd .x{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;z-index:5;width:44px;height:44px;border-radius:50%;border:3px solid #111;background:#fff;color:#111;font-size:22px;font-weight:900;line-height:38px;cursor:pointer;box-shadow:3px 3px 0 #111}
 .cnd .in{position:relative;z-index:3;width:100%;max-width:460px;padding:max(18px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));text-align:center}
-.cnd .tag{display:inline-block;padding:5px 14px;border:2px solid #ff2a00;color:#ffdd00;background:rgba(0,0,0,.6);font:800 13px/1.2 "Barlow Condensed",sans-serif;letter-spacing:.3em;text-transform:uppercase;animation:blink .9s infinite}
-.cnd h2{margin:10px 0 0;white-space:nowrap;font-family:"Metal Mania","Barlow Condensed",serif;font-weight:400;font-size:clamp(44px,14vw,74px);line-height:.92;letter-spacing:.02em;text-transform:uppercase;
-  background:linear-gradient(180deg,#ffffff 0%,#d9d9d9 38%,#7a7a7a 50%,#f2f2f2 62%,#a9a9a9 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 0 2px #000) drop-shadow(0 3px 0 #300) drop-shadow(0 0 18px rgba(255,40,0,.85));animation:cdSlam .7s cubic-bezier(.2,1.5,.4,1) both}
-.cnd .sub{margin:6px 0 0;font:800 17px/1.2 "Barlow Condensed",sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#ffb36b}
-.cnd .three{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:16px 0 0}
-.cnd .los{position:relative;flex:0 0 calc(33.333% - 7px);max-width:136px;min-width:0;padding:14px 6px 12px;border-radius:14px;background:linear-gradient(180deg,rgba(40,0,0,.9),rgba(10,0,0,.95));
-  border:2px solid #ff2a00;box-shadow:0 0 0 2px #000,0 0 26px rgba(255,40,0,.55),inset 0 0 22px rgba(255,60,0,.25);animation:cdIn .55s cubic-bezier(.2,1.5,.4,1) both}
-.cnd .los:nth-child(2){animation-delay:.25s}.cnd .los:nth-child(3){animation-delay:.45s}.cnd .los:nth-child(4){animation-delay:.6s}
-.cnd .los .av{margin:0 auto;box-shadow:0 0 0 3px #ff2a00,0 0 18px rgba(255,60,0,.8);filter:saturate(1.2) contrast(1.1)}
-.cnd .los .nm{margin-top:8px;font:900 17px/1.05 "Barlow Condensed",sans-serif;text-transform:uppercase;overflow-wrap:break-word;hyphens:none}
-.cnd .los .nm small{display:block;margin-top:2px;font:700 11px/1.2 Barlow,sans-serif;text-transform:none;color:#ffb36b}
-.cnd .los .pt{margin-top:4px;font:700 12px Barlow,sans-serif;color:#ff9a7a}
-.cnd .los .stamp{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-16deg);padding:2px 8px;border:3px solid #ff1a1a;border-radius:6px;color:#ff1a1a;background:rgba(0,0,0,.35);
-  font:900 18px/1 "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:0;animation:cdStamp .35s ease-out forwards}
-.cnd .los:nth-child(1) .stamp{animation-delay:.9s}.cnd .los:nth-child(2) .stamp{animation-delay:1.15s}.cnd .los:nth-child(3) .stamp{animation-delay:1.4s}.cnd .los:nth-child(4) .stamp{animation-delay:1.6s}
-.cnd .when{margin:18px 0 0;padding:12px 10px;border-radius:14px;background:rgba(0,0,0,.65);border:2px solid #ffb300;box-shadow:0 0 24px rgba(255,140,0,.45)}
-.cnd .when small{display:block;font:800 13px/1 "Barlow Condensed",sans-serif;letter-spacing:.3em;color:#ffb300;text-transform:uppercase}
-.cnd .when b{display:block;margin-top:4px;font-family:"Metal Mania","Barlow Condensed",serif;font-weight:400;font-size:clamp(30px,10vw,46px);line-height:1;color:#ffdd00;text-shadow:0 0 14px #ff5a00,0 3px 0 #400}
-.cnd .when span{display:block;margin-top:6px;font:600 14px/1.3 Barlow,sans-serif;color:#ffe2c4}
-.cnd .note{margin:8px 0 0;font:600 12px/1.3 Barlow,sans-serif;color:#ffb36b}
-.cnd .ok{margin:16px auto 0;display:block;width:100%;padding:15px 10px;border:0;border-radius:14px;cursor:pointer;color:#fff;background:linear-gradient(180deg,#ff3d00,#a30000);
-  font:900 21px/1 "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;box-shadow:0 0 0 2px #000,0 0 22px rgba(255,60,0,.7)}
-@keyframes cdShake{10%,90%{transform:translate(-2px,1px)}20%,80%{transform:translate(4px,-2px)}30%,50%,70%{transform:translate(-7px,3px)}40%,60%{transform:translate(7px,-3px)}100%{transform:none}}
-@keyframes cdFire{from{transform:scaleY(1) translateY(0)}to{transform:scaleY(1.12) translateY(-10px)}}
-@keyframes cdBolt{0%,91%,100%{opacity:0}92%{opacity:.75}93%{opacity:0}95%{opacity:.5}96%{opacity:0}}
-@keyframes cdEmber{from{transform:translateY(0) translateX(0);opacity:1}to{transform:translateY(-110vh) translateX(var(--dx));opacity:0}}
-@keyframes cdFloat{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-12px) rotate(6deg)}}
-@keyframes cdSlam{from{transform:scale(3);opacity:0}to{transform:none;opacity:1}}
-@keyframes cdIn{from{transform:translateY(40px) scale(.6);opacity:0}to{transform:none;opacity:1}}
-@keyframes cdStamp{from{opacity:0;transform:translate(-50%,-50%) rotate(-16deg) scale(2.4)}to{opacity:1;transform:translate(-50%,-50%) rotate(-16deg) scale(1)}}
+.cnd .tag{display:inline-block;padding:5px 14px;border:3px solid #111;background:#e63946;color:#fff;font:400 17px/1.1 Bangers,"Barlow Condensed",sans-serif;letter-spacing:.14em;transform:rotate(-3deg);box-shadow:4px 4px 0 #111}
+.cnd h2{margin:12px 0 0;font-family:Bangers,"Barlow Condensed",sans-serif;font-weight:400;font-size:clamp(50px,16vw,84px);line-height:.88;letter-spacing:.03em;text-transform:uppercase;color:#fff200;
+  -webkit-text-stroke:3px #111;paint-order:stroke fill;text-shadow:4px 4px 0 #e63946,8px 8px 0 #111;transform:rotate(-4deg);animation:hcSlam .7s cubic-bezier(.2,1.6,.4,1) .15s both}
+.cnd h2 span{display:block}
+.cnd .panel{position:relative;margin:18px 0 0;border:4px solid #111;border-radius:6px;background:#fff7e0;box-shadow:7px 7px 0 #111;overflow:hidden;transform:rotate(1deg);animation:hcIn .6s cubic-bezier(.2,1.4,.4,1) .35s both}
+.cnd .panel svg{display:block;width:100%;height:auto}
+.cnd .cap{position:absolute;left:-2px;bottom:-2px;padding:4px 9px;border:3px solid #111;background:#fff200;font:400 14px/1.1 Bangers,sans-serif;letter-spacing:.08em;text-align:left}
+.cnd .story{margin:14px 0 0;padding:10px 12px;border:3px solid #111;background:#fff200;box-shadow:5px 5px 0 #111;font:700 15px/1.35 Barlow,sans-serif;text-align:left;transform:rotate(-1deg)}
+.cnd .story b{font-family:Bangers,sans-serif;font-weight:400;font-size:19px;letter-spacing:.05em}
+.cnd .foto{margin:16px auto 0;max-width:340px;padding:8px 8px 10px;background:#fff;border:3px solid #111;box-shadow:6px 6px 0 #111;transform:rotate(-2deg)}
+.cnd .foto img{display:block;width:100%;height:auto;border:2px solid #111}
+.cnd .foto span{display:block;margin-top:6px;font:400 18px/1 Bangers,sans-serif;letter-spacing:.06em}
+.cnd .ok{margin:18px auto 0;display:block;width:100%;padding:14px 10px;border:3px solid #111;border-radius:12px;cursor:pointer;color:#fff;background:#e63946;
+  font:400 26px/1 Bangers,"Barlow Condensed",sans-serif;letter-spacing:.08em;box-shadow:5px 5px 0 #111;animation:megaLatido 1.2s ease-in-out infinite}
+.cnd .ok:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #111}
+.cnd .flip{transform-box:fill-box;transform-origin:center;animation:hcFlip 1.6s cubic-bezier(.45,0,.55,1) infinite}
+.cnd .chop{transform-box:view-box;transform-origin:283px 140px;animation:hcChop .5s ease-in-out infinite alternate}
+.cnd .drip{animation:hcDrip 1.3s ease-in infinite}
+.cnd .smell{fill:none;stroke:#8a5a00;stroke-width:3;stroke-linecap:round;animation:hcSmell 2.2s ease-out infinite}
+.cnd .smell.s2{animation-delay:.7s}.cnd .smell.s3{animation-delay:1.4s}
+.cnd .fire1{transform-box:fill-box;transform-origin:50% 100%;animation:hcFire .25s ease-in-out infinite alternate}
+.cnd .boom{transform-box:fill-box;transform-origin:center;animation:hcBoom 1.6s ease-in-out infinite}
+.cnd .boom.b2{animation-delay:.5s}.cnd .boom.b3{animation-delay:1s}
+@keyframes hcIn{from{opacity:0;transform:scale(.7) rotate(-6deg)}}
+@keyframes hcSlam{from{opacity:0;transform:scale(3.2) rotate(-12deg)}to{opacity:1;transform:rotate(-4deg)}}
+@keyframes hcFlip{0%,100%{transform:translateY(30px) scaleY(1)}50%{transform:translateY(-34px) scaleY(-1)}}
+@keyframes hcChop{from{transform:rotate(-14deg)}to{transform:rotate(10deg)}}
+@keyframes hcDrip{0%{transform:translateY(0);opacity:1}80%{transform:translateY(26px);opacity:1}100%{transform:translateY(30px);opacity:0}}
+@keyframes hcSmell{from{transform:translateY(0);opacity:0}25%{opacity:1}to{transform:translateY(-36px);opacity:0}}
+@keyframes hcFire{from{transform:scaleY(.8)}to{transform:scaleY(1.15)}}
+@keyframes hcBoom{0%,100%{transform:scale(1) rotate(-6deg)}50%{transform:scale(1.18) rotate(4deg)}}
+@keyframes cdFloat{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-14px) rotate(8deg)}}
 @media (prefers-reduced-motion:reduce){.cnd,.cnd *{animation-duration:.01s!important;animation-iteration-count:1!important}}
 .portada.out{animation:ptOut .38s ease-in forwards}
 .pt-rays{position:fixed;left:50%;top:30%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;background:repeating-conic-gradient(rgba(255,209,102,.09) 0 8deg,transparent 8deg 20deg);animation:spin 40s linear infinite;pointer-events:none}
@@ -2216,36 +2213,92 @@ function hwyBanner() {
 function songBar() {
   return LIGA_ID === "1" && S.tab === "jornada" ? `<button class="songbar" data-song type="button"><span class="ic">🎶</span><span><b>El temazo de La Porra</b><small>¡Estreno! Dale al play y sube el volumen 🔊</small></span><span class="pl">▶ Play</span></button>` : "";
 }
-/* ---------- Portada heavy: los 3 que han perdido el mes y traen la tortilla el viernes 11/12 (solo La Porra) ----------
-   Sale cada vez que se abre la app hasta el viernes 11/12/2026 a las 23:59. */
-const COND = { periodo: "2026-11", until: Date.parse("2026-12-11T23:59:59+01:00") };
+/* ---------- Portada cómic «Me huele a tortilla» (solo La Porra) ----------
+   Sustituye a la de los condenados: ya no sale quién perdió. Tres cocineros épicos haciendo la tortilla.
+   Sale cada vez que se abre la app hasta COND.until. Cuando haya foto, pon su ruta en HUELE.foto. */
+const COND = { periodo: "2026-11", until: Date.parse("2026-12-13T23:59:59+01:00") };
+const HUELE = { foto: null };
+function cocinero(x, camisa, bigote) {
+  return `<g transform="translate(${x} 0)" stroke="#111" stroke-width="3" stroke-linejoin="round">
+    <path d="M-36 200 Q-38 140 -20 126 L20 126 Q38 140 36 200Z" fill="${camisa}"/>
+    <path d="M-17 138 L17 138 L22 200 L-22 200Z" fill="#fff"/>
+    <circle cx="0" cy="104" r="22" fill="#f2c29b"/>
+    <path d="M-19 90 L-19 74 Q-32 68 -25 55 Q-20 42 -8 48 Q-1 33 11 44 Q26 40 25 57 Q31 68 19 74 L19 90Z" fill="#fff"/>
+    <line x1="-19" y1="83" x2="19" y2="83"/>
+    <line x1="-15" y1="95" x2="-4" y2="99" stroke-width="4" stroke-linecap="round"/><line x1="4" y1="99" x2="15" y2="95" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="-8" cy="104" r="2.8" fill="#111" stroke="none"/><circle cx="8" cy="104" r="2.8" fill="#111" stroke="none"/>
+    ${bigote ? `<path d="M-13 114 Q-6 107 0 112 Q6 107 13 114 Q6 119 0 115 Q-6 119 -13 114Z" fill="#3a2414" stroke-width="2"/>` : `<path d="M-7 115 Q0 121 7 115" fill="none" stroke-width="2.5" stroke-linecap="round"/>`}
+  </g>`;
+}
+function brazo(x1, y1, x2, y2, camisa) {
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#111" stroke-width="15" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${camisa}" stroke-width="9" stroke-linecap="round"/><circle cx="${x2}" cy="${y2}" r="7" fill="#f2c29b" stroke="#111" stroke-width="3"/>`;
+}
+function boom(x, y, txt, fill, cls) {
+  const pts = Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * Math.PI * 2, r = i % 2 ? 15 : 27; return `${(Math.cos(a) * r * 1.5).toFixed(1)},${(Math.sin(a) * r).toFixed(1)}`; }).join(" ");
+  return `<g transform="translate(${x} ${y})"><g class="boom ${cls}"><polygon points="${pts}" fill="${fill}" stroke="#111" stroke-width="3"/><text x="0" y="6" text-anchor="middle" font-family="Bangers,Impact,sans-serif" font-size="17" fill="#111" letter-spacing="1">${txt}</text></g></g>`;
+}
+function comicTortilla() {
+  const R = "#e63946", A = "#1d4ed8", V = "#2a9d8f";
+  return `<svg viewBox="0 -34 360 274" role="img" aria-label="Tres cocineros haciendo una tortilla de patatas">
+    <rect y="-34" width="360" height="274" fill="#fff7e0"/>
+    <g opacity=".5">${Array.from({ length: 6 }, (_, i) => `<rect x="${i * 62 + 6}" y="30" width="52" height="52" fill="none" stroke="#e8c98a" stroke-width="2"/>`).join("")}</g>
+    ${cocinero(70, R, true)}
+    ${cocinero(185, A, true)}
+    ${cocinero(296, V, false)}
+    <!-- humo / olor -->
+    <path class="smell" d="M150 150 q-6 -8 0 -16 q6 -8 0 -16"/><path class="smell s2" d="M163 150 q-6 -8 0 -16 q6 -8 0 -16"/><path class="smell s3" d="M176 150 q-6 -8 0 -16 q6 -8 0 -16"/>
+    <!-- encimera -->
+    <rect x="-4" y="186" width="368" height="58" fill="#8b5a2b" stroke="#111" stroke-width="3"/>
+    <rect x="-4" y="186" width="368" height="9" fill="#c98a4b" stroke="#111" stroke-width="3"/>
+    <!-- izquierda: bol y huevo -->
+    <path d="M90 176 Q112 204 134 176Z" fill="#9ad1ff" stroke="#111" stroke-width="3"/><ellipse cx="112" cy="176" rx="22" ry="4" fill="#ffd23f" stroke="#111" stroke-width="3"/>
+    ${brazo(88, 138, 108, 140, R)}
+    <ellipse cx="113" cy="131" rx="8" ry="10" fill="#fffaf0" stroke="#111" stroke-width="3"/>
+    <circle class="drip" cx="113" cy="144" r="4" fill="#ffb703" stroke="#111" stroke-width="2"/>
+    <!-- centro: sartén al fuego y tortilla al vuelo -->
+    <g stroke="#111" stroke-width="2.5">
+      <path class="fire1" d="M140 190 Q136 178 146 170 Q146 180 152 182 Q154 172 160 166 Q162 180 168 182 Q172 174 176 172 Q182 184 178 190Z" fill="#ff7a00"/>
+      <path class="fire1" d="M148 190 Q148 182 154 178 Q156 186 160 186 Q164 180 168 178 Q172 186 170 190Z" fill="#ffd60a"/>
+    </g>
+    <path d="M124 168 Q160 184 196 168 L192 176 Q160 190 128 176Z" fill="#2b2b2b" stroke="#111" stroke-width="3"/>
+    <line x1="194" y1="171" x2="214" y2="164" stroke="#111" stroke-width="7" stroke-linecap="round"/>
+    ${brazo(204, 138, 214, 163, A)}
+    <g class="flip"><ellipse cx="160" cy="138" rx="30" ry="10" fill="#f4b942" stroke="#111" stroke-width="3"/><circle cx="150" cy="136" r="2.5" fill="#b5651d"/><circle cx="166" cy="140" r="3" fill="#b5651d"/><circle cx="172" cy="135" r="2" fill="#b5651d"/></g>
+    <!-- derecha: tabla, patata y cuchillo -->
+    <rect x="232" y="178" width="70" height="10" rx="3" fill="#deb887" stroke="#111" stroke-width="3"/>
+    <ellipse cx="246" cy="172" rx="13" ry="9" fill="#c8a165" stroke="#111" stroke-width="3"/>
+    <g fill="#f3e2a9" stroke="#111" stroke-width="2"><ellipse cx="268" cy="176" rx="5" ry="3"/><ellipse cx="279" cy="176" rx="5" ry="3"/><ellipse cx="290" cy="176" rx="5" ry="3"/></g>
+    <g class="chop">
+      <path d="M262 150 L268 146 L262 176 Q254 178 256 170Z" fill="#dfe6ee" stroke="#111" stroke-width="3"/>
+      <rect x="261" y="140" width="9" height="12" rx="2" fill="#111"/>
+      ${brazo(283, 140, 266, 146, V)}
+    </g>
+    <!-- onomatopeyas -->
+    ${boom(56, -6, "¡CRACK!", "#fff200", "")}
+    ${boom(184, -10, "¡FLIP!", "#ff7a00", "b2")}
+    ${boom(306, -6, "¡CHOP!", "#7ae582", "b3")}
+  </svg>`;
+}
 function showCondenados() {
-  const T = S.data.tortilla, p = T && T.periods.find((x) => x.id === COND.periodo);
-  if (!p || !p.losers.length || document.querySelector(".cnd")) return false;
-  if (!document.getElementById("metalFont")) { const l = document.createElement("link"); l.id = "metalFont"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Metal+Mania&display=swap"; document.head.appendChild(l); }
-  const rows = p.losers.map((n) => p.rows.find((r) => r.name === n) || { name: n, pts: 0 });
-  // ¿queda algún partido del mes por jugarse? (entonces aún es provisional)
-  const pend = (S.data.jornadas || []).some((j) => j.matches.some((m) => m.kickoff && !m.cancelled && !m.result && Date.parse(m.kickoff) <= p.to));
-  const embers = Array.from({ length: 22 }, () => `<i class="ember" style="left:${(Math.random() * 100).toFixed(1)}%;--dx:${(Math.random() * 120 - 60).toFixed(0)}px;animation-duration:${(3 + Math.random() * 4).toFixed(1)}s;animation-delay:${(-Math.random() * 6).toFixed(1)}s"></i>`).join("");
-  const skulls = [[6, 12], [84, 9], [10, 70], [86, 64], [48, 4]].map(([x, y], i) => `<span class="sk" style="left:${x}%;top:${y}%;animation-delay:${i * .6}s">${i % 2 ? "🔥" : "💀"}</span>`).join("");
+  if (document.querySelector(".cnd")) return false;
+  if (!document.getElementById("comicFont")) { const l = document.createElement("link"); l.id = "comicFont"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Bangers&display=swap"; document.head.appendChild(l); }
+  const flies = [["🥔", 5, 10], ["🥚", 86, 8], ["🧅", 6, 74], ["🍳", 88, 70], ["🔥", 48, 2]].map(([e, x, y], i) => `<span class="fly" style="left:${x}%;top:${y}%;animation-delay:${i * .5}s">${e}</span>`).join("");
   const el = document.createElement("div"); el.className = "cnd";
-  el.innerHTML = `<div class="fire"></div>${embers}${skulls}<div class="bolt"></div><button class="x" aria-label="Cerrar">✕</button>
+  el.innerHTML = `<div class="rays"></div><div class="dots"></div>${flies}<button class="x" aria-label="Cerrar">✕</button>
     <div class="in">
-      <span class="tag">⚡ Veredicto final ⚡</span>
-      <h2>Condenados<br>a la tortilla</h2>
-      <p class="sub">🍳 Los ${rows.length} que han perdido el mes 🍳</p>
-      <div class="three">${rows.map((r) => { const nm = withAlias(r.name), m = nm.match(/^(.*) \((paga .*)\)$/);
-        return `<div class="los">${avatar(r.name, r.photo, "lg")}<div class="nm">${esc(m ? m[1] : nm)}${m ? `<small>${esc(m[2])}</small>` : ""}</div><div class="pt">${r.pts} pts en el mes</div><span class="stamp">Culpable</span></div>`; }).join("")}</div>
-      <div class="when"><small>🔥 Tienen que traerla 🔥</small><b>Viernes 11 de diciembre</b><span>Tortilla de patatas jugosa, bien cuajadita y para todos. Sin excusas. 🥔🥚</span></div>
-      ${pend ? `<p class="note">⏳ Queda algún partido antes del corte (martes 1/12, 23:59): aún puede cambiar.</p>` : ""}
-      <button class="ok" type="button">🤘 Que se haga justicia</button>
+      <span class="tag">💥 La Porra presenta 💥</span>
+      <h2><span>Me huele</span><span>a tortilla</span></h2>
+      <div class="panel"><span class="cap">Mientras tanto, en la cocina…</span>${comicTortilla()}</div>
+      <p class="story"><b>Tres valientes. Una sartén. Ningún miedo.</b><br>Pelan, baten, cuajan… y le dan la vuelta sin que se caiga ni una patata. La tortilla de La Porra ya está en el fuego. 🥔🥚🔥</p>
+      ${HUELE.foto ? `<div class="foto"><img src="${HUELE.foto}" alt="Los tres cocineros con la tortilla"><span>📸 La prueba del delito</span></div>` : ""}
+      <button class="ok" type="button">🍳 ¡Que aproveche!</button>
     </div>`;
   document.body.appendChild(el);
-  if (navigator.vibrate) try { navigator.vibrate([200, 80, 200, 80, 400]); } catch (e) {}
+  if (navigator.vibrate) try { navigator.vibrate([120, 60, 120, 60, 300]); } catch (e) {}
   // que quepa entero en la pantalla del móvil sin bajar
   const box = el.querySelector(".in"), h2 = el.querySelector("h2");
   const fit = () => { if (!el.isConnected) return window.removeEventListener("resize", fit);
-    h2.style.fontSize = ""; let fs = parseFloat(getComputedStyle(h2).fontSize); while (h2.scrollWidth > box.clientWidth - 32 && fs > 26) { fs -= 2; h2.style.fontSize = fs + "px"; }
+    h2.style.fontSize = ""; let fs = parseFloat(getComputedStyle(h2).fontSize); while (h2.scrollWidth > box.clientWidth - 32 && fs > 30) { fs -= 2; h2.style.fontSize = fs + "px"; }
     box.style.zoom = ""; const h = box.offsetHeight, av = el.clientHeight; if (h > av) box.style.zoom = String(Math.max(.55, av / h)); };
   fit(); window.addEventListener("resize", fit); setTimeout(fit, 400); if (document.fonts) document.fonts.ready.then(fit);
   const close = () => { el.style.transition = "opacity .25s"; el.style.opacity = "0"; setTimeout(() => { el.remove(); checkDuels(); }, 260); };
@@ -2256,7 +2309,7 @@ function checkDuels() {
   // mientras suena el temazo a pantalla completa, el resto de pantallas esperan a que se cierre
   if (document.querySelector(".song")) return;
   if (!S.data || !S.data.me || document.querySelector(".portada")) return;
-  // portada heavy con los 3 que traen la tortilla el viernes 11/12: cada vez que se abre la app (solo La Porra)
+  // portada cómic «Me huele a tortilla»: cada vez que se abre la app hasta COND.until (solo La Porra)
   if (LIGA_ID === "1" && !S.condShown && S.data.me.profileDone && serverNow() < COND.until && !document.querySelector(".duel,.heist,.champ,.final,.sheet-bg,.tort-show,.call")) { S.condShown = true; if (showCondenados()) return; }
   if (document.querySelector(".cnd")) return;
   // llamada: sale en las 5 primeras aperturas de la app (una vez por apertura)
