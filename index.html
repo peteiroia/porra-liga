@@ -694,6 +694,8 @@ nav.tabs button.on{color:var(--accent)}
 .recuerdo .rc-img img{display:block;width:100%;height:auto}
 .recuerdo .rc-bub{position:absolute;top:2%;padding:3px 5px;border:2px solid #111;border-radius:12px;background:#fff;color:#111;font:700 clamp(8px,2.3vw,12px)/1.1 Barlow,sans-serif;text-align:center;box-shadow:2px 2px 0 #111}
 .recuerdo .rc-bub.r1{left:1.5%;max-width:29%}.recuerdo .rc-bub.r2{left:35%;max-width:26%}.recuerdo .rc-bub.r3{right:1.5%;max-width:27%}
+.recuerdo .rc-names{display:flex;gap:6px;margin-top:8px}
+.recuerdo .rc-names span{flex:1 1 0;min-width:0;padding:4px 4px;border:2px solid #111;background:#fff;box-shadow:2px 2px 0 #111;font-size:12px;font-weight:900;text-transform:uppercase;text-align:center;overflow-wrap:anywhere}
 .recuerdo p{margin:8px 2px 0;font-size:13px;font-weight:600;color:#3a2a00}
 /* ---------- Portada cómic: «Cuentas claras y tortilla sin cebolla» (gente cumplidora) ---------- */
 .cnd{position:fixed;inset:0;z-index:10001;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#111;font-family:Barlow,system-ui,sans-serif;background:#ffcc00;animation:hcIn .5s cubic-bezier(.2,1.4,.4,1) both}
@@ -1553,7 +1555,7 @@ const ALIAS = { castelao: "Pablo Gómez" };
 const withAlias = (n) => { const a = LIGA_ID === "1" && ALIAS[String(n).trim().toLowerCase()]; return a ? `${n} (paga ${a})` : n; };
 const fmtDia = (ms) => new Date(ms).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
 // Recuerdos de cada mes de la tortilla (solo La Porra): se muestran junto a su clasificación
-const RECUERDOS = { "2026-11": { img: "img/cuentas-tortilla.jpg?v=3", titulo: "Cuentas claras y tortilla sin cebolla", tag: "🏆 Gente cumplidora",
+const RECUERDOS = { "2026-11": { nombres: ["Castelao & Pablo", "Palmera", "Danilo Pereira"], img: "img/cuentas-tortilla.jpg?v=3", titulo: "Cuentas claras y tortilla sin cebolla", tag: "🏆 Gente cumplidora",
   bocadillos: ["La cuenta entre 3… ¿Y el IVA quién lo paga? Bah, se lo paso a mi abogado… 💼", "Yo te hago un Bizum… el lunes 🙃", "Mierda… yo creo que esta gente me hizo trampas 🤨"],
   texto: "Prometieron tortilla y cumplieron. Viernes 11 de diciembre de 2026: la primera tortilla de La Porra." } };
 function recuerdoTortilla(pid) {
@@ -1561,6 +1563,7 @@ function recuerdoTortilla(pid) {
   if (!R) return "";
   return `<div class="recuerdo"><div class="rc-h"><span class="rc-tag">${esc(R.tag)}</span><b>📸 ${esc(R.titulo)}</b></div>
     <div class="rc-img"><img src="${R.img}" alt="${esc(R.titulo)}" loading="lazy">${R.bocadillos.map((t, k) => `<span class="rc-bub r${k + 1}">${esc(t)}</span>`).join("")}</div>
+    ${R.nombres ? `<div class="rc-names">${R.nombres.map((n) => `<span>${esc(n)}</span>`).join("")}</div>` : ""}
     <p class="muted">${esc(R.texto)}</p></div>`;
 }
 function tortillaView() {
@@ -2263,10 +2266,8 @@ const COND = { periodo: "2026-11", until: Date.parse("2026-12-13T23:59:59+01:00"
 function showCondenados() {
   if (document.querySelector(".cnd")) return false;
   if (!document.getElementById("comicFont")) { const l = document.createElement("link"); l.id = "comicFont"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Bangers&display=swap"; document.head.appendChild(l); }
-  // los que han traído la tortilla (los perdedores del mes)
-  const T = S.data && S.data.tortilla, per = T && T.periods.find((x) => x.id === COND.periodo);
-  const losers = (per && per.losers) || [];
-  const nombres = losers.map((nm) => { const w = withAlias(nm), m = w.match(/^(.*) \(paga (.*)\)$/); return `<span class="hn">${esc(m ? `${m[1]} & ${m[2].split(" ")[0]}` : w)}</span>`; }).join("");
+  // nombres de la foto, de izquierda a derecha
+  const nombres = RECUERDOS[COND.periodo].nombres.map((n) => `<span class="hn">${esc(n)}</span>`).join("");
   const flies = [["🥔", 5, 10], ["🥚", 86, 8], ["🧾", 6, 74], ["🍳", 88, 70], ["💸", 48, 2]].map(([e, x, y], i) => `<span class="fly" style="left:${x}%;top:${y}%;animation-delay:${i * .5}s">${e}</span>`).join("");
   const el = document.createElement("div"); el.className = "cnd";
   el.innerHTML = `<div class="rays"></div><div class="dots"></div>${flies}<button class="x" aria-label="Cerrar">✕</button>
