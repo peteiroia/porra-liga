@@ -702,6 +702,17 @@ nav.tabs button.on{color:var(--accent)}
 .cnd .cap{position:absolute;left:-2px;bottom:-2px;padding:4px 9px;border:3px solid #111;background:#fff200;font:400 14px/1.1 Bangers,sans-serif;letter-spacing:.08em;text-align:left}
 .cnd .story{margin:14px 0 0;padding:10px 12px;border:3px solid #111;background:#fff200;box-shadow:5px 5px 0 #111;font:700 15px/1.35 Barlow,sans-serif;text-align:left;transform:rotate(-1deg)}
 .cnd .story b{font-family:Bangers,sans-serif;font-weight:400;font-size:19px;letter-spacing:.05em}
+.cnd .cuentas{position:relative;margin:12px 0 0;border:4px solid #111;border-radius:6px;background:#fff;box-shadow:7px 7px 0 #111;overflow:hidden;transform:rotate(-1deg);animation:hcIn .6s cubic-bezier(.2,1.4,.4,1) .2s both}
+.cnd .cuentas img{display:block;width:100%;height:auto}
+.cnd .bub{position:absolute;max-width:30%;padding:4px 6px;border:2.5px solid #111;border-radius:14px;background:#fff;color:#111;font:700 clamp(9px,2.7vw,13px)/1.12 Barlow,sans-serif;text-align:center;box-shadow:2px 2px 0 #111;animation:hcPop .4s cubic-bezier(.2,1.6,.4,1) both}
+.cnd .bub::after{content:"";position:absolute;bottom:-11px;width:14px;height:12px;background:#fff;border:2.5px solid #111;border-top:0;border-left:0;clip-path:polygon(0 0,100% 0,100% 100%);}
+.cnd .bub.b1{left:2%;top:2%;animation-delay:.5s}.cnd .bub.b1::after{left:62%;transform:skewX(25deg)}
+.cnd .bub.b2{left:33%;top:2%;max-width:27%;animation-delay:1.1s}.cnd .bub.b2::after{left:22%;transform:skewX(-25deg) scaleX(-1)}
+.cnd .bub.b3{right:1.5%;top:2%;max-width:24%;animation-delay:1.7s}.cnd .bub.b3::after{left:12%;transform:skewX(-25deg) scaleX(-1)}
+.cnd .calc{position:absolute;left:3%;bottom:5%;padding:3px 9px;border:3px solid #111;background:#fff200;font:400 22px/1 Bangers,sans-serif;transform:rotate(-8deg);box-shadow:3px 3px 0 #111;animation:hcBoom 1.6s ease-in-out infinite}
+.cnd .story.cap2{margin-top:12px;padding:6px 10px;font-weight:800;text-align:center}
+@keyframes hcPop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+@keyframes hcBoom{0%,100%{transform:scale(1) rotate(-8deg)}50%{transform:scale(1.12) rotate(-3deg)}}
 .cnd .tag.hc{margin-top:14px;background:#2a9d8f;transform:rotate(2deg)}
 .cnd .foto2{position:relative;margin:12px 0 0;border:4px solid #111;border-radius:6px;background:#fff;box-shadow:7px 7px 0 #111;overflow:hidden;transform:rotate(1deg);animation:hcIn .6s cubic-bezier(.2,1.4,.4,1) .35s both}
 .cnd .foto2>svg:first-child{display:block;width:100%;height:auto;position:static;filter:none}
@@ -2302,7 +2313,24 @@ function showCondenados() {
     box.style.zoom = ""; const h = box.offsetHeight, av = el.clientHeight; if (h > av) box.style.zoom = String(Math.max(.55, av / h)); };
   fit(); window.addEventListener("resize", fit); setTimeout(fit, 400); if (document.fonts) document.fonts.ready.then(fit);
   const close = () => { el.style.transition = "opacity .25s"; el.style.opacity = "0"; setTimeout(() => { el.remove(); checkDuels(); }, 260); };
-  el.querySelector(".x").onclick = close; el.querySelector(".ok").onclick = close;
+  el.querySelector(".x").onclick = close;
+  // capítulo 2: las cuentas para pagar la tortilla (foto de los tres en modo cómic)
+  el.querySelector(".ok").onclick = () => {
+    box.style.zoom = ""; box.classList.add("pg2");
+    box.innerHTML = `<span class="tag">📒 Capítulo 2 📒</span>
+      <h2><span>Cuentas claras,</span><span>tortilla espesa</span></h2>
+      <p class="story cap2">Mientras tanto, en el Banco Central de La Porra…</p>
+      <div class="cuentas"><img src="img/cuentas-tortilla.jpg" alt="Los tres haciendo cuentas para pagar la tortilla">
+        <span class="bub b1">La tortilla entre tres… ¿y el IVA quién lo paga?</span>
+        <span class="bub b2">Yo te hago un Bizum… el lunes 🙃</span>
+        <span class="bub b3">Yo pongo la cara de póker 😐</span>
+        <span class="calc">🧾 ÷3</span>
+      </div>
+      <p class="story">Tras arduas negociaciones, <b>acuerdo histórico</b>: se paga a partes iguales… y cada uno jura que puso más que los otros dos. 😂💸</p>
+      <button class="ok" type="button">✅ Cuentas cerradas</button>`;
+    box.querySelector(".ok").onclick = close;
+    el.scrollTop = 0; fit(); setTimeout(fit, 300);
+  };
   return true;
 }
 function checkDuels() {
