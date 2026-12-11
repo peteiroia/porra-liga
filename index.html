@@ -686,7 +686,7 @@ nav.tabs button.on{color:var(--accent)}
 @keyframes megaBrillo{0%{left:-60%}60%,100%{left:130%}}
 @keyframes megaBote{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-6px) rotate(8deg)}}
 .portada{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));overflow-y:auto;background:radial-gradient(circle at 50% 30%,#3a1f5e 0,#160c2a 55%,#07040f 100%);animation:ptIn .45s ease-out}
-/* ---------- Portada cómic: «¡Ha llegado la tortilla!» (foto + monigotes + nombres) ---------- */
+/* ---------- Portada cómic: «Cuentas claras, tortilla espesa» (gente cumplidora) ---------- */
 .cnd{position:fixed;inset:0;z-index:10001;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#111;font-family:Barlow,system-ui,sans-serif;background:#ffcc00;animation:hcIn .5s cubic-bezier(.2,1.4,.4,1) both}
 .cnd .rays{position:absolute;left:50%;top:42%;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;pointer-events:none;background:repeating-conic-gradient(#ff8c00 0 9deg,#ffcc00 9deg 18deg);animation:spin 50s linear infinite}
 .cnd .dots{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(180,0,0,.28) 1.6px,transparent 1.8px);background-size:9px 9px;-webkit-mask-image:radial-gradient(ellipse at 50% 45%,transparent 30%,#000 85%);mask-image:radial-gradient(ellipse at 50% 45%,transparent 30%,#000 85%)}
@@ -706,8 +706,8 @@ nav.tabs button.on{color:var(--accent)}
 .cnd .cuentas img{display:block;width:100%;height:auto}
 .cnd .bub{position:absolute;max-width:30%;padding:4px 6px;border:2.5px solid #111;border-radius:14px;background:#fff;color:#111;font:700 clamp(9px,2.7vw,13px)/1.12 Barlow,sans-serif;text-align:center;box-shadow:2px 2px 0 #111;animation:hcPop .4s cubic-bezier(.2,1.6,.4,1) both}
 .cnd .bub::after{content:"";position:absolute;bottom:-11px;width:14px;height:12px;background:#fff;border:2.5px solid #111;border-top:0;border-left:0;clip-path:polygon(0 0,100% 0,100% 100%);}
-.cnd .bub.b1{left:2%;top:2%;animation-delay:.5s}.cnd .bub.b1::after{left:62%;transform:skewX(25deg)}
-.cnd .bub.b2{left:33%;top:2%;max-width:27%;animation-delay:1.1s}.cnd .bub.b2::after{left:22%;transform:skewX(-25deg) scaleX(-1)}
+.cnd .bub.b1{left:1.5%;top:2%;max-width:29%;animation-delay:.5s}.cnd .bub.b1::after{left:62%;transform:skewX(25deg)}
+.cnd .bub.b2{left:35%;top:2%;max-width:26%;animation-delay:1.1s}.cnd .bub.b2::after{left:22%;transform:skewX(-25deg) scaleX(-1)}
 .cnd .bub.b3{right:1.5%;top:2%;max-width:27%;animation-delay:1.7s}.cnd .bub.b3::after{left:12%;transform:skewX(-25deg) scaleX(-1)}
 .cnd .calc{position:absolute;left:3%;bottom:5%;padding:3px 9px;border:3px solid #111;background:#fff200;font:400 22px/1 Bangers,sans-serif;transform:rotate(-8deg);box-shadow:3px 3px 0 #111;animation:hcBoom 1.6s ease-in-out infinite}
 .cnd .story.cap2{margin-top:12px;padding:6px 10px;font-weight:800;text-align:center}
@@ -2235,73 +2235,32 @@ function hwyBanner() {
 function songBar() {
   return LIGA_ID === "1" && S.tab === "jornada" ? `<button class="songbar" data-song type="button"><span class="ic">🎶</span><span><b>El temazo de La Porra</b><small>¡Estreno! Dale al play y sube el volumen 🔊</small></span><span class="pl">▶ Play</span></button>` : "";
 }
-/* ---------- Portada cómic «¡Ha llegado la tortilla!» (solo La Porra) ----------
-   La foto de la primera tortilla con tres monigotes delante y los nombres de los que la han traído.
-   Sale cada vez que se abre la app hasta COND.until. */
+/* ---------- Portada cómic «Cuentas claras, tortilla espesa» (solo La Porra) ----------
+   Gente cumplidora: la foto (en cómic) de los tres haciendo cuentas para pagar la tortilla, con los nombres de quienes la trajeron.
+   Sale cada vez que se abre la app hasta COND.until; después ya no sale. */
 const COND = { periodo: "2026-11", until: Date.parse("2026-12-13T23:59:59+01:00") };
-// Tortilla dibujada en su caja de pizza y bandeja de aluminio: dorada, solo patata y huevo (sin manchas rojas ni oscuras)
-function tortillaCaja() {
-  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const trozos = Array.from({ length: 34 }, () => { const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 92;
-    return `<ellipse cx="${(200 + Math.cos(a) * r).toFixed(1)}" cy="${(170 + Math.sin(a) * r * .9).toFixed(1)}" rx="${(5 + rnd() * 9).toFixed(1)}" ry="${(4 + rnd() * 6).toFixed(1)}" transform="rotate(${(rnd() * 180).toFixed(0)} ${(200 + Math.cos(a) * r).toFixed(1)} ${(170 + Math.sin(a) * r * .9).toFixed(1)})" fill="#fbe7a6" opacity="${(.45 + rnd() * .4).toFixed(2)}"/>`; }).join("");
-  const poros = Array.from({ length: 26 }, () => { const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 96;
-    return `<circle cx="${(200 + Math.cos(a) * r).toFixed(1)}" cy="${(170 + Math.sin(a) * r * .9).toFixed(1)}" r="${(1 + rnd() * 1.6).toFixed(1)}" fill="#c98a1e" opacity=".55"/>`; }).join("");
-  const dorado = Array.from({ length: 6 }, () => { const a = rnd() * Math.PI * 2, r = 30 + rnd() * 55;
-    return `<ellipse cx="${(200 + Math.cos(a) * r).toFixed(1)}" cy="${(170 + Math.sin(a) * r * .9).toFixed(1)}" rx="${(10 + rnd() * 10).toFixed(1)}" ry="${(7 + rnd() * 6).toFixed(1)}" fill="#e8a63a" opacity=".35"/>`; }).join("");
-  return `<svg viewBox="0 0 400 320" role="img" aria-label="Tortilla de patatas en su caja">
-    <defs>
-      <radialGradient id="tgT" cx="45%" cy="40%" r="62%"><stop offset="0" stop-color="#ffd966"/><stop offset=".7" stop-color="#f5bd45"/><stop offset="1" stop-color="#e4a032"/></radialGradient>
-      <radialGradient id="tgF" cx="50%" cy="45%" r="55%"><stop offset=".72" stop-color="#b9bcc0"/><stop offset=".86" stop-color="#eef0f2"/><stop offset="1" stop-color="#9da1a6"/></radialGradient>
-    </defs>
-    <rect width="400" height="320" fill="#f3f2ee"/>
-    <path d="M26 10 L374 10 L392 316 L8 316Z" fill="#a67c4e" stroke="#111" stroke-width="3"/>
-    <path d="M44 34 L356 34 L368 300 L32 300Z" fill="#b88d5c" stroke="#7a5630" stroke-width="2"/>
-    <path d="M26 10 L100 10 L112 44 L44 34Z" fill="#9a7146" stroke="#111" stroke-width="2"/><path d="M374 10 L300 10 L288 44 L356 34Z" fill="#9a7146" stroke="#111" stroke-width="2"/>
-    <g stroke="#a27a4c" stroke-width="1" opacity=".5">${Array.from({ length: 14 }, (_, i) => `<line x1="40" y1="${50 + i * 18}" x2="362" y2="${50 + i * 18}"/>`).join("")}</g>
-    <ellipse cx="200" cy="172" rx="146" ry="134" fill="url(#tgF)" stroke="#111" stroke-width="3"/>
-    <ellipse cx="200" cy="172" rx="136" ry="124" fill="none" stroke="#7d8186" stroke-width="7" stroke-dasharray="1.5 3.5" opacity=".7"/>
-    <ellipse cx="200" cy="176" rx="118" ry="106" fill="#d6dade" stroke="#8d9196" stroke-width="2"/>
-    <ellipse cx="200" cy="170" rx="108" ry="98" fill="url(#tgT)" stroke="#111" stroke-width="3"/>
-    ${dorado}${trozos}${poros}
-    <path d="M128 120 Q160 92 204 88" fill="none" stroke="#fff6c8" stroke-width="5" stroke-linecap="round" opacity=".6"/>
-  </svg>`;
-}
-function cocinero(x, camisa, bigote) {
-  return `<g transform="translate(${x} 0)" stroke="#111" stroke-width="3" stroke-linejoin="round">
-    <path d="M-36 200 Q-38 140 -20 126 L20 126 Q38 140 36 200Z" fill="${camisa}"/>
-    <path d="M-17 138 L17 138 L22 200 L-22 200Z" fill="#fff"/>
-    <circle cx="0" cy="104" r="22" fill="#f2c29b"/>
-    <path d="M-19 90 L-19 74 Q-32 68 -25 55 Q-20 42 -8 48 Q-1 33 11 44 Q26 40 25 57 Q31 68 19 74 L19 90Z" fill="#fff"/>
-    <line x1="-19" y1="83" x2="19" y2="83"/>
-    <line x1="-15" y1="95" x2="-4" y2="99" stroke-width="4" stroke-linecap="round"/><line x1="4" y1="99" x2="15" y2="95" stroke-width="4" stroke-linecap="round"/>
-    <circle cx="-8" cy="104" r="2.8" fill="#111" stroke="none"/><circle cx="8" cy="104" r="2.8" fill="#111" stroke="none"/>
-    ${bigote ? `<path d="M-13 114 Q-6 107 0 112 Q6 107 13 114 Q6 119 0 115 Q-6 119 -13 114Z" fill="#3a2414" stroke-width="2"/>` : `<path d="M-7 115 Q0 121 7 115" fill="none" stroke-width="2.5" stroke-linecap="round"/>`}
-  </g>`;
-}
-function brazo(x1, y1, x2, y2, camisa) {
-  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#111" stroke-width="15" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${camisa}" stroke-width="9" stroke-linecap="round"/><circle cx="${x2}" cy="${y2}" r="7" fill="#f2c29b" stroke="#111" stroke-width="3"/>`;
-}
-function monigotes(n) {
-  const cols = ["#e63946", "#1d4ed8", "#2a9d8f", "#9b5de5", "#f77f00"], W = 120;
-  return `<svg viewBox="0 30 ${n * W} 172" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${Array.from({ length: n }, (_, i) => { const x = i * W + W / 2, c = cols[i % cols.length];
-    return `<g class="mono" style="animation-delay:${i * .25}s">${brazo(x - 22, 140, x - 46, 92, c)}${brazo(x + 22, 140, x + 46, 92, c)}${cocinero(x, c, i !== 2)}<text x="${x - 49}" y="86" font-size="20" text-anchor="middle">👍</text><text x="${x + 49}" y="86" font-size="20" text-anchor="middle">👍</text></g>`; }).join("")}</svg>`;
-}
 function showCondenados() {
   if (document.querySelector(".cnd")) return false;
+  if (!document.getElementById("comicFont")) { const l = document.createElement("link"); l.id = "comicFont"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Bangers&display=swap"; document.head.appendChild(l); }
   // los que han traído la tortilla (los perdedores del mes)
   const T = S.data && S.data.tortilla, per = T && T.periods.find((x) => x.id === COND.periodo);
-  const losers = (per && per.losers) || [], n = Math.max(3, losers.length);
+  const losers = (per && per.losers) || [];
   const nombres = losers.map((nm) => { const w = withAlias(nm), m = w.match(/^(.*) \(paga (.*)\)$/); return `<span class="hn">${esc(m ? `${m[1]} & ${m[2].split(" ")[0]}` : w)}</span>`; }).join("");
-  if (!document.getElementById("comicFont")) { const l = document.createElement("link"); l.id = "comicFont"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Bangers&display=swap"; document.head.appendChild(l); }
-  const flies = [["🥔", 5, 10], ["🥚", 86, 8], ["🧅", 6, 74], ["🍳", 88, 70], ["🔥", 48, 2]].map(([e, x, y], i) => `<span class="fly" style="left:${x}%;top:${y}%;animation-delay:${i * .5}s">${e}</span>`).join("");
+  const flies = [["🥔", 5, 10], ["🥚", 86, 8], ["🧾", 6, 74], ["🍳", 88, 70], ["💸", 48, 2]].map(([e, x, y], i) => `<span class="fly" style="left:${x}%;top:${y}%;animation-delay:${i * .5}s">${e}</span>`).join("");
   const el = document.createElement("div"); el.className = "cnd";
   el.innerHTML = `<div class="rays"></div><div class="dots"></div>${flies}<button class="x" aria-label="Cerrar">✕</button>
     <div class="in">
       <span class="tag">🏆 ¡Gente cumplidora! 🏆</span>
-      <h2><span>¡Ha llegado</span><span>la tortilla!</span></h2>
-      <div class="foto2">${tortillaCaja()}<span class="cap top">📸 La prueba del delito</span>${monigotes(n)}</div>
+      <h2><span>Cuentas claras,</span><span>tortilla espesa</span></h2>
+      <p class="story cap2">Mientras tanto, en el Banco Central de La Porra…</p>
+      <div class="cuentas"><img src="img/cuentas-tortilla.jpg?v=3" alt="Los tres haciendo cuentas para pagar la tortilla">
+        <span class="bub b1">La tortilla entre tres… ¿y el IVA quién lo paga?</span>
+        <span class="bub b2">Yo te hago un Bizum… el lunes 🙃</span>
+        <span class="bub b3">Mierda… yo creo que esta gente me hizo trampas 🤨</span>
+        <span class="calc">🧾 ÷3</span>
+      </div>
       ${nombres ? `<div class="hnames">${nombres}</div>` : ""}
-      <p class="story"><b>Prometieron tortilla y cumplieron.</b><br>Dorada y jugosa, como manda la tradición. En esta liga nadie pierde de verdad: unos ponen los puntos, otros ponen la tortilla, y la gloria se reparte en cada trozo. Lo importante es participar y el disfrute es de todos. Hoy no hay perdedores: hay ${losers.length > 1 ? "héroes" : "un héroe"}. 🥔🥚🔥</p>
+      <p class="story"><b>Prometieron tortilla y cumplieron.</b><br>Tras arduas negociaciones, acuerdo histórico: se paga a partes iguales… y cada uno jura que puso más que los otros dos. 😂 Pero en esta liga nadie pierde de verdad: unos ponen los puntos, otros ponen la tortilla, y la gloria se reparte en cada trozo. Lo importante es participar y el disfrute es de todos. 🥔🥚🔥</p>
       <button class="ok" type="button">🍳 ¡Que aproveche!</button>
     </div>`;
   document.body.appendChild(el);
@@ -2313,31 +2272,14 @@ function showCondenados() {
     box.style.zoom = ""; const h = box.offsetHeight, av = el.clientHeight; if (h > av) box.style.zoom = String(Math.max(.55, av / h)); };
   fit(); window.addEventListener("resize", fit); setTimeout(fit, 400); if (document.fonts) document.fonts.ready.then(fit);
   const close = () => { el.style.transition = "opacity .25s"; el.style.opacity = "0"; setTimeout(() => { el.remove(); checkDuels(); }, 260); };
-  el.querySelector(".x").onclick = close;
-  // capítulo 2: las cuentas para pagar la tortilla (foto de los tres en modo cómic)
-  el.querySelector(".ok").onclick = () => {
-    box.style.zoom = ""; box.classList.add("pg2");
-    box.innerHTML = `<span class="tag">📒 Capítulo 2 📒</span>
-      <h2><span>Cuentas claras,</span><span>tortilla espesa</span></h2>
-      <p class="story cap2">Mientras tanto, en el Banco Central de La Porra…</p>
-      <div class="cuentas"><img src="img/cuentas-tortilla.jpg?v=2" alt="Los tres haciendo cuentas para pagar la tortilla">
-        <span class="bub b1">La tortilla entre tres… ¿y el IVA quién lo paga?</span>
-        <span class="bub b2">Yo te hago un Bizum… el lunes 🙃</span>
-        <span class="bub b3">Mierda… yo creo que esta gente me hizo trampas 🤨</span>
-        <span class="calc">🧾 ÷3</span>
-      </div>
-      <p class="story">Tras arduas negociaciones, <b>acuerdo histórico</b>: se paga a partes iguales… y cada uno jura que puso más que los otros dos. 😂💸</p>
-      <button class="ok" type="button">✅ Cuentas cerradas</button>`;
-    box.querySelector(".ok").onclick = close;
-    el.scrollTop = 0; fit(); setTimeout(fit, 300);
-  };
+  el.querySelector(".x").onclick = close; el.querySelector(".ok").onclick = close;
   return true;
 }
 function checkDuels() {
   // mientras suena el temazo a pantalla completa, el resto de pantallas esperan a que se cierre
   if (document.querySelector(".song")) return;
   if (!S.data || !S.data.me || document.querySelector(".portada")) return;
-  // portada cómic «¡Ha llegado la tortilla!»: cada vez que se abre la app hasta COND.until (solo La Porra)
+  // portada cómic «Cuentas claras, tortilla espesa»: cada vez que se abre la app hasta COND.until (solo La Porra)
   if (LIGA_ID === "1" && !S.condShown && S.data.me.profileDone && serverNow() < COND.until && !document.querySelector(".duel,.heist,.champ,.final,.sheet-bg,.tort-show,.call")) { S.condShown = true; if (showCondenados()) return; }
   if (document.querySelector(".cnd")) return;
   // llamada: sale en las 5 primeras aperturas de la app (una vez por apertura)
