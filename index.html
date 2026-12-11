@@ -695,7 +695,7 @@ nav.tabs button.on{color:var(--accent)}
 .recuerdo .rc-bub{position:absolute;top:2%;padding:3px 5px;border:2px solid #111;border-radius:12px;background:#fff;color:#111;font:700 clamp(8px,2.3vw,12px)/1.1 Barlow,sans-serif;text-align:center;box-shadow:2px 2px 0 #111}
 .recuerdo .rc-bub.r1{left:1.5%;max-width:29%}.recuerdo .rc-bub.r2{left:35%;max-width:26%}.recuerdo .rc-bub.r3{right:1.5%;max-width:27%}
 .recuerdo p{margin:8px 2px 0;font-size:13px;font-weight:600;color:#3a2a00}
-/* ---------- Portada cómic: «Cuentas claras, tortilla espesa» (gente cumplidora) ---------- */
+/* ---------- Portada cómic: «Cuentas claras, tortilla compartida» (gente cumplidora) ---------- */
 .cnd{position:fixed;inset:0;z-index:10001;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#111;font-family:Barlow,system-ui,sans-serif;background:#ffcc00;animation:hcIn .5s cubic-bezier(.2,1.4,.4,1) both}
 .cnd .rays{position:absolute;left:50%;top:42%;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;pointer-events:none;background:repeating-conic-gradient(#ff8c00 0 9deg,#ffcc00 9deg 18deg);animation:spin 50s linear infinite}
 .cnd .dots{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(180,0,0,.28) 1.6px,transparent 1.8px);background-size:9px 9px;-webkit-mask-image:radial-gradient(ellipse at 50% 45%,transparent 30%,#000 85%);mask-image:radial-gradient(ellipse at 50% 45%,transparent 30%,#000 85%)}
@@ -1553,7 +1553,7 @@ const ALIAS = { castelao: "Pablo Gómez" };
 const withAlias = (n) => { const a = LIGA_ID === "1" && ALIAS[String(n).trim().toLowerCase()]; return a ? `${n} (paga ${a})` : n; };
 const fmtDia = (ms) => new Date(ms).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
 // Recuerdos de cada mes de la tortilla (solo La Porra): se muestran junto a su clasificación
-const RECUERDOS = { "2026-11": { img: "img/cuentas-tortilla.jpg?v=3", titulo: "Cuentas claras, tortilla espesa", tag: "🏆 Gente cumplidora",
+const RECUERDOS = { "2026-11": { img: "img/cuentas-tortilla.jpg?v=3", titulo: "Cuentas claras, tortilla compartida", tag: "🏆 Gente cumplidora",
   bocadillos: ["La tortilla entre tres… ¿y el IVA quién lo paga?", "Yo te hago un Bizum… el lunes 🙃", "Mierda… yo creo que esta gente me hizo trampas 🤨"],
   texto: "Prometieron tortilla y cumplieron. Viernes 11 de diciembre de 2026: la primera tortilla de La Porra." } };
 function recuerdoTortilla(pid) {
@@ -2256,7 +2256,7 @@ function hwyBanner() {
 function songBar() {
   return LIGA_ID === "1" && S.tab === "jornada" ? `<button class="songbar" data-song type="button"><span class="ic">🎶</span><span><b>El temazo de La Porra</b><small>¡Estreno! Dale al play y sube el volumen 🔊</small></span><span class="pl">▶ Play</span></button>` : "";
 }
-/* ---------- Portada cómic «Cuentas claras, tortilla espesa» (solo La Porra) ----------
+/* ---------- Portada cómic «Cuentas claras, tortilla compartida» (solo La Porra) ----------
    Gente cumplidora: la foto (en cómic) de los tres haciendo cuentas para pagar la tortilla, con los nombres de quienes la trajeron.
    Sale cada vez que se abre la app hasta COND.until; después ya no sale. */
 const COND = { periodo: "2026-11", until: Date.parse("2026-12-13T23:59:59+01:00") };
@@ -2272,7 +2272,7 @@ function showCondenados() {
   el.innerHTML = `<div class="rays"></div><div class="dots"></div>${flies}<button class="x" aria-label="Cerrar">✕</button>
     <div class="in">
       <span class="tag">🏆 ¡Gente cumplidora! 🏆</span>
-      <h2><span>Cuentas claras,</span><span>tortilla espesa</span></h2>
+      <h2><span>Cuentas claras,</span><span>tortilla compartida</span></h2>
       <p class="story cap2">Mientras tanto, en el Banco Central de La Porra…</p>
       <div class="cuentas"><img src="img/cuentas-tortilla.jpg?v=3" alt="Los tres haciendo cuentas para pagar la tortilla">
         <span class="bub b1">La tortilla entre tres… ¿y el IVA quién lo paga?</span>
@@ -2300,7 +2300,7 @@ function checkDuels() {
   // mientras suena el temazo a pantalla completa, el resto de pantallas esperan a que se cierre
   if (document.querySelector(".song")) return;
   if (!S.data || !S.data.me || document.querySelector(".portada")) return;
-  // portada cómic «Cuentas claras, tortilla espesa»: cada vez que se abre la app hasta COND.until (solo La Porra)
+  // portada cómic «Cuentas claras, tortilla compartida»: cada vez que se abre la app hasta COND.until (solo La Porra)
   if (LIGA_ID === "1" && !S.condShown && S.data.me.profileDone && serverNow() < COND.until && !document.querySelector(".duel,.heist,.champ,.final,.sheet-bg,.tort-show,.call")) { S.condShown = true; if (showCondenados()) return; }
   if (document.querySelector(".cnd")) return;
   // llamada: sale en las 5 primeras aperturas de la app (una vez por apertura)
