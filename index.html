@@ -704,7 +704,7 @@ nav.tabs button.on{color:var(--accent)}
 .cnd .story b{font-family:Bangers,sans-serif;font-weight:400;font-size:19px;letter-spacing:.05em}
 .cnd .tag.hc{margin-top:14px;background:#2a9d8f;transform:rotate(2deg)}
 .cnd .foto2{position:relative;margin:12px 0 0;border:4px solid #111;border-radius:6px;background:#fff;box-shadow:7px 7px 0 #111;overflow:hidden;transform:rotate(1deg);animation:hcIn .6s cubic-bezier(.2,1.4,.4,1) .35s both}
-.cnd .foto2 img{display:block;width:100%;height:auto}
+.cnd .foto2>svg:first-child{display:block;width:100%;height:auto;position:static;filter:none}
 .cnd .foto2 svg{position:absolute;left:0;right:0;bottom:-2px;width:100%;height:44%;filter:drop-shadow(0 -2px 6px rgba(0,0,0,.35))}
 .cnd .cap.top{bottom:auto;top:-2px}
 .cnd .mono{transform-box:fill-box;transform-origin:50% 100%;animation:hcMono 1s ease-in-out infinite alternate}
@@ -2228,7 +2228,33 @@ function songBar() {
    La foto de la primera tortilla con tres monigotes delante y los nombres de los que la han traído.
    Sale cada vez que se abre la app hasta COND.until. */
 const COND = { periodo: "2026-11", until: Date.parse("2026-12-13T23:59:59+01:00") };
-const HUELE = { foto: "img/tortilla-1.jpg" };
+// Tortilla dibujada en su caja de pizza y bandeja de aluminio: dorada, solo patata y huevo (sin manchas rojas ni oscuras)
+function tortillaCaja() {
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const trozos = Array.from({ length: 34 }, () => { const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 92;
+    return `<ellipse cx="${(200 + Math.cos(a) * r).toFixed(1)}" cy="${(170 + Math.sin(a) * r * .9).toFixed(1)}" rx="${(5 + rnd() * 9).toFixed(1)}" ry="${(4 + rnd() * 6).toFixed(1)}" transform="rotate(${(rnd() * 180).toFixed(0)} ${(200 + Math.cos(a) * r).toFixed(1)} ${(170 + Math.sin(a) * r * .9).toFixed(1)})" fill="#fbe7a6" opacity="${(.45 + rnd() * .4).toFixed(2)}"/>`; }).join("");
+  const poros = Array.from({ length: 26 }, () => { const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 96;
+    return `<circle cx="${(200 + Math.cos(a) * r).toFixed(1)}" cy="${(170 + Math.sin(a) * r * .9).toFixed(1)}" r="${(1 + rnd() * 1.6).toFixed(1)}" fill="#c98a1e" opacity=".55"/>`; }).join("");
+  const dorado = Array.from({ length: 6 }, () => { const a = rnd() * Math.PI * 2, r = 30 + rnd() * 55;
+    return `<ellipse cx="${(200 + Math.cos(a) * r).toFixed(1)}" cy="${(170 + Math.sin(a) * r * .9).toFixed(1)}" rx="${(10 + rnd() * 10).toFixed(1)}" ry="${(7 + rnd() * 6).toFixed(1)}" fill="#e8a63a" opacity=".35"/>`; }).join("");
+  return `<svg viewBox="0 0 400 320" role="img" aria-label="Tortilla de patatas en su caja">
+    <defs>
+      <radialGradient id="tgT" cx="45%" cy="40%" r="62%"><stop offset="0" stop-color="#ffd966"/><stop offset=".7" stop-color="#f5bd45"/><stop offset="1" stop-color="#e4a032"/></radialGradient>
+      <radialGradient id="tgF" cx="50%" cy="45%" r="55%"><stop offset=".72" stop-color="#b9bcc0"/><stop offset=".86" stop-color="#eef0f2"/><stop offset="1" stop-color="#9da1a6"/></radialGradient>
+    </defs>
+    <rect width="400" height="320" fill="#f3f2ee"/>
+    <path d="M26 10 L374 10 L392 316 L8 316Z" fill="#a67c4e" stroke="#111" stroke-width="3"/>
+    <path d="M44 34 L356 34 L368 300 L32 300Z" fill="#b88d5c" stroke="#7a5630" stroke-width="2"/>
+    <path d="M26 10 L100 10 L112 44 L44 34Z" fill="#9a7146" stroke="#111" stroke-width="2"/><path d="M374 10 L300 10 L288 44 L356 34Z" fill="#9a7146" stroke="#111" stroke-width="2"/>
+    <g stroke="#a27a4c" stroke-width="1" opacity=".5">${Array.from({ length: 14 }, (_, i) => `<line x1="40" y1="${50 + i * 18}" x2="362" y2="${50 + i * 18}"/>`).join("")}</g>
+    <ellipse cx="200" cy="172" rx="146" ry="134" fill="url(#tgF)" stroke="#111" stroke-width="3"/>
+    <ellipse cx="200" cy="172" rx="136" ry="124" fill="none" stroke="#7d8186" stroke-width="7" stroke-dasharray="1.5 3.5" opacity=".7"/>
+    <ellipse cx="200" cy="176" rx="118" ry="106" fill="#d6dade" stroke="#8d9196" stroke-width="2"/>
+    <ellipse cx="200" cy="170" rx="108" ry="98" fill="url(#tgT)" stroke="#111" stroke-width="3"/>
+    ${dorado}${trozos}${poros}
+    <path d="M128 120 Q160 92 204 88" fill="none" stroke="#fff6c8" stroke-width="5" stroke-linecap="round" opacity=".6"/>
+  </svg>`;
+}
 function cocinero(x, camisa, bigote) {
   return `<g transform="translate(${x} 0)" stroke="#111" stroke-width="3" stroke-linejoin="round">
     <path d="M-36 200 Q-38 140 -20 126 L20 126 Q38 140 36 200Z" fill="${camisa}"/>
@@ -2262,9 +2288,9 @@ function showCondenados() {
     <div class="in">
       <span class="tag">🏆 ¡Han cumplido! 🏆</span>
       <h2><span>¡Ha llegado</span><span>la tortilla!</span></h2>
-      <div class="foto2"><img src="${HUELE.foto}" alt="La primera tortilla de La Porra"><span class="cap top">📸 La prueba del delito</span>${monigotes(n)}</div>
+      <div class="foto2">${tortillaCaja()}<span class="cap top">📸 La prueba del delito</span>${monigotes(n)}</div>
       ${nombres ? `<div class="hnames">${nombres}</div>` : ""}
-      <p class="story"><b>Prometieron tortilla. Trajeron tortilla.</b><br>La primera tortilla de La Porra ya está aquí: cuajada, dorada y con un toque de pimentón. Honor y gloria a ${losers.length > 1 ? "estos héroes" : "este héroe"} del mes. 🥔🥚🔥</p>
+      <p class="story"><b>Prometieron tortilla. Trajeron tortilla.</b><br>La primera tortilla de La Porra ya está aquí: cuajada, dorada y jugosa, de patata y huevo como manda la tradición. Honor y gloria a ${losers.length > 1 ? "estos héroes" : "este héroe"} del mes. 🥔🥚🔥</p>
       <button class="ok" type="button">🍳 ¡Que aproveche!</button>
     </div>`;
   document.body.appendChild(el);
