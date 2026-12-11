@@ -2280,7 +2280,7 @@ function showCondenados() {
   // los que han traído la tortilla (los perdedores del mes)
   const T = S.data && S.data.tortilla, per = T && T.periods.find((x) => x.id === COND.periodo);
   const losers = (per && per.losers) || [], n = Math.max(3, losers.length);
-  const nombres = losers.map((nm) => { const w = withAlias(nm), m = w.match(/^(.*) \((paga .*)\)$/); return `<span class="hn">${esc(m ? m[1] : w)}${m ? `<small>${esc(m[2])}</small>` : ""}</span>`; }).join("");
+  const nombres = losers.map((nm) => { const w = withAlias(nm), m = w.match(/^(.*) \(paga (.*)\)$/); return `<span class="hn">${esc(m ? `${m[1]} & ${m[2].split(" ")[0]}` : w)}</span>`; }).join("");
   if (!document.getElementById("comicFont")) { const l = document.createElement("link"); l.id = "comicFont"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Bangers&display=swap"; document.head.appendChild(l); }
   const flies = [["🥔", 5, 10], ["🥚", 86, 8], ["🧅", 6, 74], ["🍳", 88, 70], ["🔥", 48, 2]].map(([e, x, y], i) => `<span class="fly" style="left:${x}%;top:${y}%;animation-delay:${i * .5}s">${e}</span>`).join("");
   const el = document.createElement("div"); el.className = "cnd";
