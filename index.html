@@ -686,6 +686,15 @@ nav.tabs button.on{color:var(--accent)}
 @keyframes megaBrillo{0%{left:-60%}60%,100%{left:130%}}
 @keyframes megaBote{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-6px) rotate(8deg)}}
 .portada{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));overflow-y:auto;background:radial-gradient(circle at 50% 30%,#3a1f5e 0,#160c2a 55%,#07040f 100%);animation:ptIn .45s ease-out}
+.recuerdo{margin:10px 0 12px;padding:10px;border-radius:14px;background:#ffcc00;border:3px solid #111;box-shadow:4px 4px 0 #111;color:#111}
+.recuerdo .rc-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:8px}
+.recuerdo .rc-h b{font-size:17px;font-weight:900;text-transform:uppercase;letter-spacing:.02em}
+.recuerdo .rc-tag{padding:2px 8px;border:2px solid #111;background:#e63946;color:#fff;font-size:12px;font-weight:800;transform:rotate(-2deg)}
+.recuerdo .rc-img{position:relative;border:3px solid #111;border-radius:6px;overflow:hidden;background:#fff}
+.recuerdo .rc-img img{display:block;width:100%;height:auto}
+.recuerdo .rc-bub{position:absolute;top:2%;padding:3px 5px;border:2px solid #111;border-radius:12px;background:#fff;color:#111;font:700 clamp(8px,2.3vw,12px)/1.1 Barlow,sans-serif;text-align:center;box-shadow:2px 2px 0 #111}
+.recuerdo .rc-bub.r1{left:1.5%;max-width:29%}.recuerdo .rc-bub.r2{left:35%;max-width:26%}.recuerdo .rc-bub.r3{right:1.5%;max-width:27%}
+.recuerdo p{margin:8px 2px 0;font-size:13px;font-weight:600;color:#3a2a00}
 /* ---------- Portada cómic: «Cuentas claras, tortilla espesa» (gente cumplidora) ---------- */
 .cnd{position:fixed;inset:0;z-index:10001;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#111;font-family:Barlow,system-ui,sans-serif;background:#ffcc00;animation:hcIn .5s cubic-bezier(.2,1.4,.4,1) both}
 .cnd .rays{position:absolute;left:50%;top:42%;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;pointer-events:none;background:repeating-conic-gradient(#ff8c00 0 9deg,#ffcc00 9deg 18deg);animation:spin 50s linear infinite}
@@ -1543,6 +1552,17 @@ function bdLine(r, j) {
 const ALIAS = { castelao: "Pablo Gómez" };
 const withAlias = (n) => { const a = LIGA_ID === "1" && ALIAS[String(n).trim().toLowerCase()]; return a ? `${n} (paga ${a})` : n; };
 const fmtDia = (ms) => new Date(ms).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
+// Recuerdos de cada mes de la tortilla (solo La Porra): se muestran junto a su clasificación
+const RECUERDOS = { "2026-11": { img: "img/cuentas-tortilla.jpg?v=3", titulo: "Cuentas claras, tortilla espesa", tag: "🏆 Gente cumplidora",
+  bocadillos: ["La tortilla entre tres… ¿y el IVA quién lo paga?", "Yo te hago un Bizum… el lunes 🙃", "Mierda… yo creo que esta gente me hizo trampas 🤨"],
+  texto: "Prometieron tortilla y cumplieron. Viernes 11 de diciembre de 2026: la primera tortilla de La Porra." } };
+function recuerdoTortilla(pid) {
+  const R = LIGA_ID === "1" && RECUERDOS[pid];
+  if (!R) return "";
+  return `<div class="recuerdo"><div class="rc-h"><span class="rc-tag">${esc(R.tag)}</span><b>📸 ${esc(R.titulo)}</b></div>
+    <div class="rc-img"><img src="${R.img}" alt="${esc(R.titulo)}" loading="lazy">${R.bocadillos.map((t, k) => `<span class="rc-bub r${k + 1}">${esc(t)}</span>`).join("")}</div>
+    <p class="muted">${esc(R.texto)}</p></div>`;
+}
 function tortillaView() {
   const T = S.data.tortilla;
   if (!T || !T.periods.length) return `<div class="card empty">Aún no hay datos.</div>`;
@@ -1562,6 +1582,7 @@ function tortillaView() {
       <div class="jt"><b style="font-size:24px;text-transform:capitalize">${esc(p.label)}</b><small>${new Date(p.from).toLocaleDateString("es-ES", { day: "numeric", month: "short" })} – ${new Date(p.to).toLocaleDateString("es-ES", { day: "numeric", month: "short" })} · ${p.closed ? "cerrado" : "en juego"}</small></div>
       <button class="btn" data-tp="${i + 1}" ${i >= list.length - 1 ? "disabled" : ""} aria-label="Siguiente">›</button></div>
     ${aviso}
+    ${recuerdoTortilla(p.id)}
     <table class="tbl"><thead><tr><th>#</th><th>Jugador</th><th>Pts</th></tr></thead><tbody>
     ${p.rows.map((r, k) => `<tr class="${r.name === me ? "me" : ""} ${lost.has(r.name) ? "tortrow" : ""}"><td class="pos">${k + 1}</td><td class="who"><div>${avatar(r.name, r.photo, "sm")}<b>${esc(r.name)}</b>${lost.has(r.name) ? ` <span class="chip tortchip">🍳 ${p.closed ? "trae tortilla" : "zona tortilla"}</span>` : ""}</div></td><td class="tot">${r.pts}</td></tr>`).join("")}
     </tbody></table>
