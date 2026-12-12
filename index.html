@@ -1323,7 +1323,7 @@ function jornadaView() {
   ${j.myPleno ? `<div class="banner" style="justify-content:center;text-align:center"><span style="font-size:28px">${j.myPleno === 3 ? "🏆" : "🎉"}</span><div><b>${j.myPleno === 3 ? "¡PLENO DE RESULTADOS!" : "¡Pleno de signos!"} +${j.myPleno}</b><span class="muted">${j.myPleno === 3 ? "Has clavado todos los resultados de la jornada" : "Has acertado el 1X2 de todos los partidos"}</span></div></div>` : ""}
   ${j.matches.map((m) => matchCard(j, m, drafts)).join("")}
   ${jornadaPoints(j)}
-  ${anyOpen ? `<div class="savebar"><button class="btn primary" id="saveBtn">Guardar pronósticos</button></div><div style="height:64px"></div>` : ""}`;
+  ${anyOpen ? `<p class="dim" style="font-size:12px;text-align:center;margin:10px 0 0">💾 Se guarda solo en cuanto pones los dos marcadores.</p>` : ""}`;
 }
 function matchCard(j, m, drafts) {
   const st = liveStatus(m), now = serverNow();
@@ -1355,7 +1355,7 @@ function matchCard(j, m, drafts) {
   const mineTxt = m.mine ? `<span class="mypick muted">Tu pronóstico: <b style="color:#fff">${m.mine.h}-${m.mine.a}</b></span>` : `<span class="muted">${st === "open" ? "Sin pronóstico todavía" : "No pronosticaste"}</span>`;
   if (st === "open") {
     const on = drafts[m.id] ? !!drafts[m.id].x2 : !!(m.mine && m.mine.x2);
-    foot = `<div class="mfoot">${m.mine ? `<span class="muted">✅ Guardado: <b style="color:#fff">${m.mine.h}-${m.mine.a}</b>${m.mine.x2 ? " ⚡" : ""}</span>` : `<span class="muted">Sin pronóstico todavía</span>`}<span class="lockmsg">👀 ${m.count} de ${S.data.users.length}</span></div>
+    foot = `<div class="mfoot">${m.mine ? `<span class="muted" data-saved="${m.id}">✅ Guardado: <b style="color:#fff">${m.mine.h}-${m.mine.a}</b>${m.mine.x2 ? " ⚡" : ""}</span>` : `<span class="muted" data-saved="${m.id}">Sin pronóstico todavía</span>`}<span class="lockmsg">👀 ${m.count} de ${S.data.users.length}</span></div>
       ${m.golden ? "" : `<button type="button" class="x2btn ${on ? "on" : ""}" data-x2="${m.id}">⚡ ${on ? "Comodín x2 activado" : "Usar comodín x2"}</button>`}`;
   }
   else if (st === "cancelled") foot = `<div class="mfoot"><span class="lockmsg">🚫 Partido aplazado: queda <b>anulado</b> y no cuenta para la porra${m.mine && m.mine.x2 ? ". Te devolvemos el comodín ⚡" : ""}.</span></div>`;
@@ -2557,16 +2557,49 @@ function bindMain() {
     if (!dr[mid]) { const m = j.matches.find((x) => x.id === mid); dr[mid] = m && m.mine ? { h: m.mine.h, a: m.mine.a, x2: !!m.mine.x2 } : { h: "", a: "", x2: false }; }
     return dr[mid];
   };
+  // Resultados: se guardan solos al tener los dos marcadores (sin botón «Guardar»)
+  const autoT = S.autoT || (S.autoT = {});
+  const setSaved = (mid, html) => { const el = document.querySelector(`[data-saved="${mid}"]`); if (el) el.innerHTML = html; };
+  const autoSave = (mid, delay) => {
+    clearTimeout(autoT[mid]);
+    const d = dr && dr[mid];
+    if (!d || d.h === "" || d.a === "") return;
+    autoT[mid] = setTimeout(() => { delete autoT[mid]; guardarUno(j, dr, mid); }, delay);
+  };
+  S.flushSaves = () => { for (const mid of Object.keys(autoT)) { clearTimeout(autoT[mid]); delete autoT[mid]; guardarUno(j, dr, mid); } };
+  async function guardarUno(jj, drs, mid) {
+    const d = drs[mid], m = jj.matches.find((x) => x.id === mid);
+    if (!d || !m || d.h === "" || d.a === "" || liveStatus(m) !== "open") return;
+    if (m.mine && m.mine.h === d.h && m.mine.a === d.a) { if (!!m.mine.x2 === !!d.x2) delete drs[mid]; return; }
+    const h = d.h, a = d.a, primero = !m.mine;
+    setSaved(mid, "⏳ Guardando…");
+    try {
+      const r = await api("predict", { jornada: jj.id, picks: { [mid]: { h, a, x2: !!d.x2 } } });
+      if (r.skipped && !r.saved) throw new Error(`${m.home} – ${m.away} ya está cerrado`);
+      if (drs[mid] === d && d.h === h && d.a === a) delete drs[mid];
+      setData(r);
+      const ae = document.activeElement;
+      if (ae && ae.matches && ae.matches(".gbox input")) { S.pendingRender = true; setSaved(mid, `✅ Guardado: <b style="color:#fff">${h}-${a}</b>${d.x2 ? " ⚡" : ""}`); }
+      else render();
+      if (primero) setTimeout(maybeAskPush, 900);
+    } catch (e) { toast(e.message, true); setSaved(mid, `<span style="color:#ff7b7b">⚠️ Sin guardar</span>`); }
+  }
+  document.querySelectorAll(".gbox input").forEach((inp) => (inp.onblur = () => {
+    autoSave(inp.dataset.m, 300);
+    setTimeout(() => { const ae = document.activeElement; if (S.pendingRender && !(ae && ae.matches && ae.matches(".gbox input"))) { S.pendingRender = false; render(); } }, 400);
+  }));
   document.querySelectorAll(".gbox input").forEach((inp) => (inp.oninput = () => {
     let v = inp.value.replace(/\D/g, "").slice(0, 2);
     if (v !== "" && +v > 30) v = "30";
     inp.value = v; getDraft(inp.dataset.m)[inp.dataset.side] = v === "" ? "" : +v;
+    autoSave(inp.dataset.m, 900);
   }));
   document.querySelectorAll("[data-step]").forEach((b) => (b.onclick = () => {
     const d = getDraft(b.dataset.m), s = b.dataset.side;
     const v = Math.max(0, Math.min(30, (d[s] === "" ? (b.dataset.step > 0 ? -1 : 1) : d[s]) + +b.dataset.step));
     d[s] = v; const inp = document.querySelector(`.gbox input[data-m="${b.dataset.m}"][data-side="${s}"]`); if (inp) inp.value = v;
     if (navigator.vibrate) navigator.vibrate(8);
+    autoSave(b.dataset.m, 800);
   }));
   // Comodín x2: se guarda al momento, sin pulsar «Guardar pronósticos»
   document.querySelectorAll("[data-x2]").forEach((b) => (b.onclick = async () => {
@@ -2830,7 +2863,7 @@ halloween();
 /* ---------- Arranque ---------- */
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 window.addEventListener("hashchange", () => { const t = location.hash.slice(1); if (t && t !== S.tab) { S.tab = t; render(); } });
-document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(true); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) { if (S.flushSaves) S.flushSaves(); } else refresh(true); });
 // Cada 30 s: refresca contadores; si un partido acaba de cerrar o empezar, vuelve a pedir datos
 let lastSig = "";
 setInterval(() => {
