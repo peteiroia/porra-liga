@@ -43,6 +43,9 @@ const bad = (msg) => { throw new HttpError(400, msg); };
 
 const normName = (n) => String(n || "").trim().replace(/\s+/g, " ");
 const keyName = (n) => normName(n).toLowerCase();
+// Solo Peteiro (Adrián) puede entrar en los dos grupos desde el mismo móvil.
+const normPlano = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+const esPeteiro = (u) => !!u && [u.username, u.display].some((x) => ["peteiro", "adrian peteiro"].includes(normPlano(x)));
 const hashPass = (pass, salt) => crypto.scryptSync(String(pass), salt, 32).toString("hex");
 const normEmail = (e) => String(e || "").trim().toLowerCase();
 const validEmail = (e) => /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i.test(e);
@@ -770,7 +773,7 @@ function buildState(me, data) {
   }));
 
   return {
-    me: { name: displayOf(me), username: me.username, email: me.email, admin: !!me.admin, photo: photo[displayOf(me)], profileDone: !!me.display,
+    me: { name: displayOf(me), username: me.username, email: me.email, admin: !!me.admin, multi: esPeteiro(me), photo: photo[displayOf(me)], profileDone: !!me.display,
       comodines: { total: (LIGA().comodines || COMODINES) + (extraX2[myKey] || 0) + (me.bonusX2 || 0), extra: (extraX2[myKey] || 0) + (me.bonusX2 || 0), used: Object.entries(preds[myKey] || {}).filter(([mid, p]) => p && p.x2 && !cancelledIds.has(mid)).length },
       retos: { total: RETOS, max: retosMismo(), used: retos.filter((r) => r.from === myKey).length,
         porRival: retos.filter((r) => r.from === myKey).reduce((o, r) => ((o[nameOf[r.to]] = (o[nameOf[r.to]] || 0) + 1), o), {}) } },

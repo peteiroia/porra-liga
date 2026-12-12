@@ -804,17 +804,46 @@ const API = "api/porra";
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // Grupo (liga) actual: ?liga=2 en el enlace o el último que usaste. Cada grupo guarda su propia sesión y datos.
+// Solo Peteiro (Adrián) puede estar en los dos grupos. Un móvil con sesión en un grupo no puede abrir el otro.
+const LIGAS_IDS = ["1", "2"];
+const sufDe = (id) => (id === "1" ? "" : "@" + id);
+const tokenDe = (id) => { try { return localStorage.getItem("porra_token" + sufDe(id)); } catch (e) { return null; } };
+const multiDe = (id) => { try { return localStorage.getItem("porra_multi" + sufDe(id)) === "1" && !!tokenDe(id); } catch (e) { return false; } };
+const esMulti = () => LIGAS_IDS.some(multiDe);
+let LIGA_BLOQUEADA = null; // grupo que se intentó abrir desde un móvil que ya está en el otro
 const LIGA_ID = (() => { let id = null; try { id = new URLSearchParams(location.search).get("liga"); } catch (e) {}
-  try { if (id) localStorage.setItem("porra_liga", id); else id = localStorage.getItem("porra_liga"); } catch (e) {}
-  return /^[0-9]{1,2}$/.test(id || "") ? id : "1"; })();
-const LSUF = LIGA_ID === "1" ? "" : "@" + LIGA_ID;
+  try { if (!id) id = localStorage.getItem("porra_liga"); } catch (e) {}
+  id = /^[0-9]{1,2}$/.test(id || "") ? id : "1";
+  if (!esMulti() && !tokenDe(id)) {
+    const casa = LIGAS_IDS.find((x) => x !== id && tokenDe(x));
+    if (casa) { LIGA_BLOQUEADA = id; id = casa; try { history.replaceState(null, "", location.pathname + (id === "1" ? "" : "?liga=" + id) + location.hash); } catch (e) {} }
+  }
+  try { localStorage.setItem("porra_liga", id); } catch (e) {}
+  return id; })();
+const nombreLiga = (id) => (id === "1" ? "La Porra" : id === "2" ? "Liga Democratic" : "Grupo " + id);
+const LSUF = sufDe(LIGA_ID);
 const ls = {
   get(k) { try { return localStorage.getItem(k + LSUF); } catch (e) { return null; } },
   set(k, v) { try { v == null ? localStorage.removeItem(k + LSUF) : localStorage.setItem(k + LSUF, v); } catch (e) {} },
 };
-const tokenDe = (id) => { try { return localStorage.getItem("porra_token" + (id === "1" ? "" : "@" + id)); } catch (e) { return null; } };
+function quitarSesion(id) { try { localStorage.removeItem("porra_token" + sufDe(id)); localStorage.removeItem("porra_multi" + sufDe(id)); } catch (e) {} }
+// Móvil con sesión en los dos grupos y sin ser Peteiro: tiene que quedarse con uno.
+function elegirUnGrupo() {
+  const otra = LIGAS_IDS.find((x) => x !== LIGA_ID && tokenDe(x));
+  if (!otra || document.querySelector(".ligasheet")) return false;
+  const el = document.createElement("div"); el.className = "ligasheet";
+  el.innerHTML = `<div class="ls-box"><h3>¿En qué grupo juegas?</h3>
+    <p style="margin:0 0 12px;font-size:14px;opacity:.85">Ya solo se puede estar en un grupo. Este móvil tiene sesión en <b>${nombreLiga(LIGA_ID)}</b> y en <b>${nombreLiga(otra)}</b>: elige con cuál te quedas.</p>
+    ${[LIGA_ID, otra].map((l) => `<button class="ls-it" data-l="${l}"><span class="ls-ic">${l === "1" ? "⚽" : "🏟️"}</span><span class="ls-n"><b>${nombreLiga(l)}</b><small>Me quedo en este</small></span>›</button>`).join("")}</div>`;
+  document.body.appendChild(el);
+  el.onclick = (e) => { const b = e.target.closest("[data-l]"); if (!b) return;
+    if (b.dataset.l === LIGA_ID) { quitarSesion(otra); el.remove(); }
+    else { quitarSesion(LIGA_ID); cambiarLiga(otra); } };
+  return true;
+}
 function cambiarLiga(id) { try { localStorage.setItem("porra_liga", id); } catch (e) {} location.href = location.pathname.replace(/index\.html$/, "") + "?liga=" + id; }
 async function elegirLiga() {
+  if (!esMulti()) return;
   let ligas = [{ id: "1", name: "La Porra" }, { id: "2", name: "Liga Democratic" }];
   try { const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "ligas" }) }); const j = await r.json(); if (j.ligas) ligas = j.ligas; } catch (e) {}
   const el = document.createElement("div"); el.className = "ligasheet";
@@ -1069,6 +1098,7 @@ const extraDestacada = (d) => {
 function setData(d) {
   if (!d || !d.jornadas) return;
   S.data = d;
+  if (d.me) ls.set("porra_multi", d.me.multi ? "1" : null);
   S.offset = d.now - Date.now();
   const xd = !S.jornada && extraDestacada(d);
   if (xd) { S.jornada = xd.id; if (!S.xdTab) { S.xdTab = true; S.tab = "jornada"; history.replaceState(null, "", "#jornada"); } }
@@ -1085,9 +1115,10 @@ async function refresh(silent) {
   try { setData(await api("state")); }
   catch (e) { if (!silent) toast(e.message, true); }
   render();
+  if (S.data && S.data.me && !esMulti() && elegirUnGrupo()) return;
   if (S.data && S.data.me && S.data.me.profileDone) setTimeout(checkDuels, 400);
 }
-function logoutLocal() { S.token = null; S.data = null; ls.set("porra_token", null); render(); }
+function logoutLocal() { S.token = null; S.data = null; ls.set("porra_token", null); ls.set("porra_multi", null); render(); }
 
 function toast(msg, isBad) {
   document.querySelectorAll(".toast").forEach((t) => t.remove());
@@ -1138,7 +1169,7 @@ function render() {
   app.innerHTML = `
   <header class="top"><div class="topin">
     <img src="icons/icon-192.png" alt="" style="width:42px;height:42px;flex:none;border-radius:24%;box-shadow:0 0 0 1px rgba(255,226,122,.5)">
-    <div class="brand"><h1>La <span>Porra</span></h1><button class="liga-sw" id="ligaSw" aria-label="Cambiar de grupo">👥 ${esc((d.liga && d.liga.name) || "La Porra")} <b>⇄</b></button></div>
+    <div class="brand"><h1>La <span>Porra</span></h1>${esMulti() ? `<button class="liga-sw" id="ligaSw" aria-label="Cambiar de grupo">👥 ${esc((d.liga && d.liga.name) || "La Porra")} <b>⇄</b></button>` : `<span class="liga-sw" style="cursor:default">👥 ${esc((d.liga && d.liga.name) || "La Porra")}</span>`}</div>
     <button class="me-btn" id="meBtn" aria-label="Mi perfil">${avatar(d.me.name, d.me.photo)}</button>
   </div></header>
   <main>${installBanner()}${songBar()}${body}${S.tab === "tabla" || S.tab === "jtabla" ? hwyBanner() : ""}</main>
@@ -1178,7 +1209,7 @@ function authView() {
   <div class="hero">
     <img src="icons/icon-512.png" alt="La Porra" style="display:block;width:min(56vw,220px);height:auto;margin:6px auto 10px;border-radius:24%;box-shadow:0 0 0 2px rgba(255,226,122,.6),0 14px 34px rgba(0,0,0,.55),0 0 46px rgba(245,197,66,.35)">
     <div style="text-align:center;margin-bottom:14px">
-      <button class="liga-sw big" id="ligaSwA" type="button">👥 Grupo: <b>${LIGA_ID === "1" ? "La Porra" : LIGA_ID === "2" ? "Liga Democratic" : "Grupo " + LIGA_ID}</b> · cambiar ⇄</button>
+      ${esMulti() ? `<button class="liga-sw big" id="ligaSwA" type="button">👥 Grupo: <b>${nombreLiga(LIGA_ID)}</b> · cambiar ⇄</button>` : `<span class="liga-sw big" style="cursor:default">👥 Grupo: <b>${nombreLiga(LIGA_ID)}</b></span>`}
       <p class="muted" style="margin:0">Pronostica los partidos de Madrid, Barça, Depor y Celta.<br>Resultado exacto <b style="color:var(--gold)">3 pts</b> · Acertar 1X2 <b style="color:var(--sign)">1 pt</b></p>
     </div>
   </div>
@@ -2262,7 +2293,8 @@ function songBar() {
 /* ---------- Portada cómic «Cuentas claras y tortilla sin cebolla» (solo La Porra) ----------
    Gente cumplidora: la foto (en cómic) de los tres haciendo cuentas para pagar la tortilla, con los nombres de quienes la trajeron.
    Sale cada vez que se abre la app hasta COND.until; después ya no sale. */
-const COND = { periodo: "2026-11", until: Date.parse("2026-12-13T23:59:59+01:00") };
+// 12/12: retirada, la tortilla ya se trajo el viernes 11/12 y la portada deja de salir
+const COND = { periodo: "2026-11", until: Date.parse("2026-12-12T00:00:00+01:00") };
 function showCondenados() {
   if (document.querySelector(".cnd")) return false;
   if (!document.getElementById("comicFont")) { const l = document.createElement("link"); l.id = "comicFont"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Bangers&display=swap"; document.head.appendChild(l); }
@@ -2801,7 +2833,7 @@ setInterval(() => {
   if (playing && (!document.activeElement || !document.activeElement.matches("input"))) refresh(true);
 }, 45000);
 // el temazo ya no sale solo al abrir la app: se abre desde la barra 🎶 de la jornada (solo en La Porra)
-refresh();
+refresh().then(() => { if (LIGA_BLOQUEADA) toast(`Este móvil ya está en ${nombreLiga(LIGA_ID)}. Solo se puede estar en un grupo.`, true); });
 </script>
 </body>
 </html>
