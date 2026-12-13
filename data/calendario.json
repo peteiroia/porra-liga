@@ -1,5 +1,5 @@
 {
- "version": "2026-12-07.1",
+ "version": "2026-12-13.1",
  "season": "2026-27",
  "note": "Horas oficiales hasta la jornada 18. tbc=true: hora por confirmar (fecha aproximada del fin de semana).",
  "jornadas": [
@@ -223,7 +223,11 @@
      "home": "Málaga",
      "away": "FC Barcelona",
      "kickoff": "2026-12-12T18:30:00+01:00",
-     "tbc": false
+     "tbc": false,
+     "result": {
+      "h": 0,
+      "a": 6
+     }
     }
    ]
   },
