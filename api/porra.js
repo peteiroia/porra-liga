@@ -538,6 +538,30 @@ async function seedNations2() {
   j.matches.sort((a, b) => Date.parse(a.kickoff) - Date.parse(b.kickoff));
   await setJSON(P() + "jornadas", js);
 }
+// Jornada extra: Copa del Rey, dieciseisavos (15-17 de diciembre de 2026), en los dos grupos, con aviso a todos (una sola vez)
+// Horarios oficiales de la RFEF.
+async function seedCopa1612() {
+  if (await redis(["GET", P() + "mig:copa1612"])) return;
+  const ok = await redis(["SET", P() + "mig:copa1612", String(Date.now()), "NX"]);
+  if (!ok) return;
+  const js = await getJSON(P() + "jornadas", []);
+  if (!js.some((j) => j.extra && /copa/i.test(j.title || "") && j.matches.some((m) => /zaragoza/i.test(m.home)))) {
+    const mk = (home, away, ko) => ({ id: crypto.randomBytes(5).toString("hex"), home, away, kickoff: new Date(ko).toISOString(), manual: true });
+    js.push({ id: crypto.randomBytes(5).toString("hex"), num: 1000 + js.filter((x) => x.extra).length + 1, extra: true, title: "Copa del Rey", matches: [
+      mk("Real Zaragoza", "FC Barcelona", "2026-12-15T21:00:00+01:00"),
+      mk("Mirandés", "Deportivo", "2026-12-16T21:00:00+01:00"),
+      mk("Arosa SC", "Atlético de Madrid", "2026-12-16T21:00:00+01:00"),
+      mk("Real Ávila", "Real Madrid", "2026-12-17T21:00:00+01:00"),
+    ] });
+    await setJSON(P() + "jornadas", js);
+  }
+  const title = "🏆 Jornada extra: Copa del Rey";
+  const text = "Ya puedes pronosticar los dieciseisavos: Zaragoza–Barça (mar 15), Mirandés–Dépor y Arosa–Atlético (mié 16) y Real Ávila–Madrid (jue 17), todos a las 21:00. ¡Suman a la general y vale el comodín x2!";
+  const an = { id: crypto.randomBytes(4).toString("hex"), title, body: text, at: Date.now() };
+  await setJSON(P() + "anuncio", an);
+  const keys = (await redis(["SMEMBERS", P() + "users"])) || [];
+  for (const k of keys) await sendPush(k, { title, body: text, tag: "anuncio-" + an.id, url: "./" }).catch(() => 0);
+}
 async function loadAll() {
   await migrations();
   await resetDemocratic();
@@ -549,6 +573,7 @@ async function loadAll() {
   await restaurarDiego2612();
   await retoPeiPeteiro2612();
   await escudoPeteiro();
+  await seedCopa1612();
   if (LIGA().desde) { // grupo que empieza más tarde: fuera las jornadas de Liga anteriores
     const js = await getJSON(P() + "jornadas", []);
     const f = js.filter((j) => j.extra || j.num >= LIGA().desde);
