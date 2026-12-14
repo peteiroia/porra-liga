@@ -2175,7 +2175,9 @@ function showAnuncio(an, mega) {
     (el, close) => { $("[data-close]", el).onclick = close; });
 }
 /* ---------- Temazo de La Porra: canción promo a pantalla completa al tocar la barra 🎶 (solo en La Porra, no en la Liga Democratic) ---------- */
-const SONG = { id: "Yicu98W0eZ0", url: "https://youtu.be/Yicu98W0eZ0" };
+// 14/12/2026: nuevo temazo (sustituye al anterior). Sale a pantalla completa al abrir la app (las 3 primeras veces en cada móvil)
+// y la barra 🎶 sigue arriba de la primera página para volver a ponerlo cuando quieras.
+const SONG = { id: "eNrvceIzD9Y", url: "https://youtu.be/eNrvceIzD9Y", aperturas: 3 };
 let songYT = null;
 function loadYT() {
   return new Promise((res) => {
@@ -2333,6 +2335,11 @@ function checkDuels() {
   // mientras suena el temazo a pantalla completa, el resto de pantallas esperan a que se cierre
   if (document.querySelector(".song")) return;
   if (!S.data || !S.data.me || document.querySelector(".portada")) return;
+  // nuevo temazo: a pantalla completa nada más abrir la app, las SONG.aperturas primeras veces (solo La Porra)
+  if (LIGA_ID === "1" && !S.songShown && S.data.me.profileDone && !document.querySelector(".duel,.heist,.champ,.final,.sheet-bg,.tort-show,.call,.cnd")) {
+    S.songShown = true; let n = 0; try { n = Number(ls.get("porra_song_" + SONG.id) || 0); } catch (e) {}
+    if (n < SONG.aperturas) { ls.set("porra_song_" + SONG.id, String(n + 1)); showSong(); return; }
+  }
   // portada cómic «Cuentas claras y tortilla sin cebolla»: cada vez que se abre la app hasta COND.until (solo La Porra)
   if (LIGA_ID === "1" && !S.condShown && S.data.me.profileDone && serverNow() < COND.until && !document.querySelector(".duel,.heist,.champ,.final,.sheet-bg,.tort-show,.call")) { S.condShown = true; if (showCondenados()) return; }
   if (document.querySelector(".cnd")) return;
