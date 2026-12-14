@@ -562,6 +562,22 @@ async function seedCopa1612() {
   const keys = (await redis(["SMEMBERS", P() + "users"])) || [];
   for (const k of keys) await sendPush(k, { title, body: text, tag: "anuncio-" + an.id, url: "./" }).catch(() => 0);
 }
+// El rival del Celta del 2/12 se llama «Arosa SC», no «Arousa» (en los dos grupos; se pasa también su escudo, una sola vez)
+async function renombrarArosa() {
+  if (await redis(["GET", P() + "mig:arosa"])) return;
+  const ok = await redis(["SET", P() + "mig:arosa", String(Date.now()), "NX"]);
+  if (!ok) return;
+  const js = await getJSON(P() + "jornadas", []);
+  let cambio = false;
+  for (const j of js) for (const m of j.matches) for (const s of ["home", "away"]) if (/^arousa(\s+sc)?$/i.test(String(m[s] || "").trim())) { m[s] = "Arosa SC"; cambio = true; }
+  if (cambio) await setJSON(P() + "jornadas", js);
+  const viejo = keyName("Arousa"), nuevo = keyName("Arosa SC");
+  const esc = await redis(["GET", P() + "crest:" + viejo]);
+  if (esc && !(await redis(["GET", P() + "crest:" + nuevo]))) {
+    await redis(["SET", P() + "crest:" + nuevo, esc]);
+    await redis(["HSET", P() + "crests", nuevo, String(Date.now())]);
+  }
+}
 async function loadAll() {
   await migrations();
   await resetDemocratic();
@@ -574,6 +590,7 @@ async function loadAll() {
   await retoPeiPeteiro2612();
   await escudoPeteiro();
   await seedCopa1612();
+  await renombrarArosa();
   if (LIGA().desde) { // grupo que empieza más tarde: fuera las jornadas de Liga anteriores
     const js = await getJSON(P() + "jornadas", []);
     const f = js.filter((j) => j.extra || j.num >= LIGA().desde);
