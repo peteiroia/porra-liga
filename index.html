@@ -477,7 +477,7 @@ h2.sec .chip{font-family:Barlow;letter-spacing:0;text-transform:none}
 .cenarow td{background:rgba(255,159,67,.08)}
 .cenachip{background:rgba(255,159,67,.2)!important;color:#ffb36b!important;border-color:rgba(255,159,67,.5)!important;font-size:11px}
 /* ---------- Temazo de La Porra (canción promo, solo en La Porra) ---------- */
-.song{position:fixed;inset:0;z-index:9800;overflow-y:auto;-webkit-overflow-scrolling:touch;color:#fff;font-family:Inter,system-ui,sans-serif;text-align:center;
+.song{position:fixed;inset:0;z-index:9800;overflow:hidden;color:#fff;font-family:Inter,system-ui,sans-serif;text-align:center;
   background:radial-gradient(ellipse at 50% 0%,#ff2d7a 0%,#7a1fd1 32%,#1a0838 68%,#05020f 100%);animation:sgIn .45s ease}
 .song .lz{position:fixed;inset:0;pointer-events:none;background:conic-gradient(from 0deg at 50% 110%,transparent 0 40deg,rgba(255,210,63,.18) 45deg,transparent 50deg 80deg,rgba(79,195,255,.16) 85deg,transparent 90deg 130deg,rgba(255,59,141,.18) 135deg,transparent 140deg 360deg);animation:sgSweep 5s ease-in-out infinite alternate}
 .song .nt{position:fixed;bottom:-40px;pointer-events:none;font-size:var(--s,22px);opacity:.85;animation:sgUp var(--d,7s) linear infinite;animation-delay:var(--w,0s)}
@@ -488,7 +488,7 @@ h2.sec .chip{font-family:Barlow;letter-spacing:0;text-transform:none}
   background:linear-gradient(180deg,#fff 0%,#ffe27a 55%,#ff9f1c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35)) drop-shadow(0 0 24px rgba(255,159,28,.5));animation:sgBeat .5s ease-in-out infinite alternate}
 .song .sub{margin:8px 0 0;font:700 16px/1.35 Inter,sans-serif;color:#ffd9f0}
 .song .stage{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;margin:14px auto 0}
-.song .vid{position:relative;height:min(50vh,440px);aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 0 0 3px rgba(255,210,63,.85),0 0 40px rgba(255,59,141,.6),0 18px 40px rgba(0,0,0,.55);animation:sgGlow 1s ease-in-out infinite alternate}
+.song .vid{position:relative;width:100%;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 0 0 3px rgba(255,210,63,.85),0 0 40px rgba(255,59,141,.6),0 18px 40px rgba(0,0,0,.55);animation:sgGlow 1s ease-in-out infinite alternate}
 .song .vid iframe,.song .vid #songPl{position:absolute;inset:0;width:100%;height:100%;border:0}
 .song .spk{font-size:30px;animation:sgBeat .5s ease-in-out infinite alternate}
 .song .eq{display:flex;align-items:flex-end;justify-content:center;gap:5px;height:42px;margin:14px 0 0}
@@ -2196,15 +2196,19 @@ function showSong(then) {
     <span class="tag">🔴 Estreno mundial · Exclusiva</span>
     <h2>¡El temazo<br>de La Porra!</h2>
     <p class="sub">🎤 La canción oficial de la temporada. Sube el volumen a tope 🔊 y que se entere todo el barrio.</p>
-    <div class="stage"><span class="spk">🔊</span><div class="vid"><div id="songPl"></div></div><span class="spk">🔊</span></div>
+    <div class="stage"><div class="vid"><div id="songPl"></div></div></div>
     <button class="snd" type="button">🔊 ¡Toca aquí y dale caña!</button>
     <div class="eq">${Array.from({ length: 13 }, (_, i) => `<i style="animation-delay:${(-(i * 0.37) % 0.9).toFixed(2)}s;animation-duration:${(0.55 + (i % 4) * 0.12).toFixed(2)}s"></i>`).join("")}</div>
-    <div class="hype"><div>🔥 Suena en cada pleno</div><div>🏆 Himno del campeón</div><div>🥙 Banda sonora de la cena</div><div>📲 Pásala al grupo</div></div>
-    <p class="shout">¡Esto ya es un hit! 🎶</p>
     <div class="row"><a class="wa" href="${wa}" target="_blank" rel="noopener">📲 Pásala</a><button class="go" type="button">⚽ ¡A la Porra!</button></div></div>`;
   document.body.appendChild(el);
+  // que quepa entero en la pantalla del móvil sin bajar: si no cabe, se encoge
+  const box = el.querySelector(".in");
+  const fit = () => { if (!el.isConnected) return window.removeEventListener("resize", fit); box.style.zoom = "";
+    const h = box.offsetHeight, avail = el.clientHeight;
+    if (h > avail) box.style.zoom = String(Math.max(.5, (avail / h) * 0.96)); };
+  fit(); window.addEventListener("resize", fit); setTimeout(fit, 300);
   let pl = null, done = false;
-  const quiet = (q) => el.classList.toggle("quiet", q);
+  const quiet = (q) => { if (el.classList.contains("quiet") !== q) { el.classList.toggle("quiet", q); fit(); } };
   const check = () => { if (!pl || !pl.getPlayerState) return; try { quiet(pl.isMuted() || pl.getPlayerState() !== 1); } catch (e) {} };
   // el navegador solo deja sonar el vídeo si hay un toque: al primer toque en cualquier sitio se activa el sonido
   const sound = () => { if (!pl || !pl.unMute) return; try { pl.unMute(); pl.setVolume(100); pl.playVideo(); } catch (e) {} setTimeout(check, 600); };
