@@ -2207,8 +2207,8 @@ const SONGS = [
   { id: "x91f7KLO7IQ", url: "https://youtu.be/x91f7KLO7IQ", title: "🎺 Llegó la Navidad · Cumbia en el Portal" },
   { id: "U2xMxwmkr0w", url: "https://youtu.be/U2xMxwmkr0w", title: "🫏 Un burro en el portal" },
 ];
-// 16/12/2026: ahora salen a pantalla completa CADA VEZ que se abre la app (no solo las 3 primeras), hasta Reyes (6/1/2027 incluido).
-const SONG = { id: SONGS[0].id, url: SONGS[0].url, aperturas: Infinity, until: Date.parse("2027-01-07T00:00:00+01:00"), xmas: true };
+// 16/12/2026: salen a pantalla completa SIEMPRE que se abre la app, sin fecha de fin, hasta que el admin pida quitarlo.
+const SONG = { id: SONGS[0].id, url: SONGS[0].url, aperturas: Infinity, until: 0, xmas: true };
 let songYT = null;
 function loadYT() {
   return new Promise((res) => {
