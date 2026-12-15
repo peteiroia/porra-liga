@@ -517,6 +517,18 @@ h2.sec .chip{font-family:Barlow;letter-spacing:0;text-transform:none}
 @keyframes sgGlow{from{box-shadow:0 0 0 3px rgba(255,210,63,.85),0 0 30px rgba(255,59,141,.5),0 18px 40px rgba(0,0,0,.55)}to{box-shadow:0 0 0 3px rgba(79,195,255,.9),0 0 50px rgba(79,195,255,.6),0 18px 40px rgba(0,0,0,.55)}}
 @keyframes sgEq{from{height:8px}to{height:42px}}
 @keyframes sgPulse{0%{box-shadow:0 0 0 0 rgba(255,210,63,.8)}70%{box-shadow:0 0 0 18px rgba(255,210,63,0)}100%{box-shadow:0 0 0 0 rgba(255,210,63,0)}}
+/* villancico: versión navideña (rojo, verde, dorado y nieve) */
+.song.xmas{background:radial-gradient(ellipse at 50% 0%,#e63946 0%,#a4161a 30%,#0b3d2a 68%,#03140d 100%)}
+.song.xmas .tag{background:linear-gradient(90deg,#ffd23f,#fff27a);color:#7a0d12}
+.song.xmas .sub{color:#fff1d6}
+.song.xmas .vid{animation:sgXmas 1s ease-in-out infinite alternate}
+.song.xmas .eq i{background:linear-gradient(180deg,#ffd23f,#2ecc71)}
+.song .snow{position:fixed;inset:-20px 0 0;pointer-events:none;opacity:.8;
+  background-image:radial-gradient(3px 3px at 20px 30px,#fff,transparent),radial-gradient(2px 2px at 80px 120px,#fff,transparent),radial-gradient(3px 3px at 150px 60px,#fff,transparent),radial-gradient(2px 2px at 210px 170px,#fff,transparent),radial-gradient(2.5px 2.5px at 260px 20px,#fff,transparent);
+  background-size:280px 200px;animation:sgSnow 9s linear infinite}
+.songbar.xmas{border-color:rgba(255,210,63,.7);background:linear-gradient(110deg,rgba(230,57,70,.4),rgba(11,61,42,.55),rgba(255,210,63,.22));box-shadow:0 0 18px rgba(230,57,70,.35)}
+@keyframes sgSnow{from{background-position:0 0}to{background-position:40px 400px}}
+@keyframes sgXmas{from{box-shadow:0 0 0 3px rgba(255,210,63,.9),0 0 30px rgba(230,57,70,.6),0 18px 40px rgba(0,0,0,.55)}to{box-shadow:0 0 0 3px rgba(46,204,113,.9),0 0 50px rgba(46,204,113,.55),0 18px 40px rgba(0,0,0,.55)}}
 @media (prefers-reduced-motion:reduce){.song *,.songbar *{animation:none!important}}
 /* ---------- Última jornada del mes: ¿quién trae la tortilla? (solo La Porra, al abrir la app) ---------- */
 .ult{position:fixed;inset:0;z-index:9850;height:100vh;height:100dvh;overflow:hidden;color:#fff;font-family:Inter,system-ui,sans-serif;text-align:center;
@@ -2177,7 +2189,9 @@ function showAnuncio(an, mega) {
 /* ---------- Temazo de La Porra: canción promo a pantalla completa al tocar la barra 🎶 (solo en La Porra, no en la Liga Democratic) ---------- */
 // 14/12/2026: nuevo temazo (sustituye al anterior). Sale a pantalla completa al abrir la app (las 3 primeras veces en cada móvil)
 // y la barra 🎶 sigue arriba de la primera página para volver a ponerlo cuando quieras.
-const SONG = { id: "eNrvceIzD9Y", url: "https://youtu.be/eNrvceIzD9Y", aperturas: 3 };
+// 15/12/2026: ¡villancico de La Porra! (U2xMxwmkr0w) sustituye al temazo; como es un vídeo nuevo, vuelve a salir a pantalla completa
+// las 3 primeras aperturas en cada móvil, con decoración navideña.
+const SONG = { id: "U2xMxwmkr0w", url: "https://youtu.be/U2xMxwmkr0w", aperturas: 3, xmas: true };
 let songYT = null;
 function loadYT() {
   return new Promise((res) => {
@@ -2189,17 +2203,17 @@ function loadYT() {
 }
 function showSong(then) {
   if (document.querySelector(".song")) return;
-  const notes = Array.from({ length: 18 }, () => `<i class="nt" style="left:${(Math.random() * 96).toFixed(1)}%;--d:${(5 + Math.random() * 6).toFixed(1)}s;--w:${(-Math.random() * 9).toFixed(1)}s;--s:${(16 + Math.random() * 20).toFixed(0)}px">${["🎵", "🎶", "⚽", "🔥", "🎤"][Math.floor(Math.random() * 5)]}</i>`).join("");
-  const el = document.createElement("div"); el.className = "song quiet";
-  const wa = "https://wa.me/?text=" + encodeURIComponent("🎶🔥 ¡HA SALIDO EL TEMAZO DE LA PORRA! 🔥🎶\nSube el volumen y dale al play 👉 " + SONG.url + "\n⚽ ¡Que suene en cada pleno!");
-  el.innerHTML = `<div class="lz"></div>${notes}<button class="x" aria-label="Cerrar">✕</button><div class="in">
-    <span class="tag">🔴 Estreno mundial · Exclusiva</span>
-    <h2>¡El temazo<br>de La Porra!</h2>
-    <p class="sub">🎤 La canción oficial de la temporada. Sube el volumen a tope 🔊 y que se entere todo el barrio.</p>
+  const notes = Array.from({ length: 18 }, () => `<i class="nt" style="left:${(Math.random() * 96).toFixed(1)}%;--d:${(5 + Math.random() * 6).toFixed(1)}s;--w:${(-Math.random() * 9).toFixed(1)}s;--s:${(16 + Math.random() * 20).toFixed(0)}px">${(SONG.xmas ? ["🎄", "🎅", "⭐", "🔔", "🎁", "⚽", "🎶"] : ["🎵", "🎶", "⚽", "🔥", "🎤"])[Math.floor(Math.random() * (SONG.xmas ? 7 : 5))]}</i>`).join("");
+  const el = document.createElement("div"); el.className = "song quiet" + (SONG.xmas ? " xmas" : "");
+  const wa = "https://wa.me/?text=" + encodeURIComponent("🎄🔔 ¡YA ESTÁ AQUÍ EL VILLANCICO DE LA PORRA! 🔔🎄\nSube el volumen y dale al play 👉 " + SONG.url + "\n🎅⚽ ¡Que suene en la cena de Nochebuena!");
+  el.innerHTML = `<div class="lz"></div>${SONG.xmas ? `<div class="snow"></div>` : ""}${notes}<button class="x" aria-label="Cerrar">✕</button><div class="in">
+    <span class="tag">${SONG.xmas ? "🎄 Estreno navideño · Exclusiva 🎄" : "🔴 Estreno mundial · Exclusiva"}</span>
+    <h2>${SONG.xmas ? "¡El villancico<br>de La Porra!" : "¡El temazo<br>de La Porra!"}</h2>
+    <p class="sub">${SONG.xmas ? "🔔 Ni los peces en el río beben tanto como nosotros celebrando aciertos. Sube el volumen a tope 🔊 y que suene hasta Reyes 👑" : "🎤 La canción oficial de la temporada. Sube el volumen a tope 🔊 y que se entere todo el barrio."}</p>
     <div class="stage"><div class="vid"><div id="songPl"></div></div></div>
-    <button class="snd" type="button">🔊 ¡Toca aquí y dale caña!</button>
+    <button class="snd" type="button">${SONG.xmas ? "🔔 ¡Toca aquí y que suenen las zambombas!" : "🔊 ¡Toca aquí y dale caña!"}</button>
     <div class="eq">${Array.from({ length: 13 }, (_, i) => `<i style="animation-delay:${(-(i * 0.37) % 0.9).toFixed(2)}s;animation-duration:${(0.55 + (i % 4) * 0.12).toFixed(2)}s"></i>`).join("")}</div>
-    <div class="row"><a class="wa" href="${wa}" target="_blank" rel="noopener">📲 Pásala</a><button class="go" type="button">⚽ ¡A la Porra!</button></div></div>`;
+    <div class="row"><a class="wa" href="${wa}" target="_blank" rel="noopener">📲 Pásala</a><button class="go" type="button">${SONG.xmas ? "🎁 ¡A la Porra!" : "⚽ ¡A la Porra!"}</button></div></div>`;
   document.body.appendChild(el);
   // que quepa entero en la pantalla del móvil sin bajar: si no cabe, se encoge
   const box = el.querySelector(".in");
@@ -2294,7 +2308,7 @@ function hwyBanner() {
     <span class="tx"><small>🎮 Aprende inglés como en un videojuego</small><b>HEADWAY.CO</b><em>⏱️ 10 min al día · A1 → C1 · 🎁 Gratis</em></span><span class="cta">✈️ Probar</span></a>`;
 }
 function songBar() {
-  return LIGA_ID === "1" && S.tab === "jornada" ? `<button class="songbar" data-song type="button"><span class="ic">🎶</span><span><b>El temazo de La Porra</b><small>¡Estreno! Dale al play y sube el volumen 🔊</small></span><span class="pl">▶ Play</span></button>` : "";
+  return LIGA_ID === "1" && S.tab === "jornada" ? `<button class="songbar${SONG.xmas ? " xmas" : ""}" data-song type="button"><span class="ic">${SONG.xmas ? "🎄" : "🎶"}</span><span><b>${SONG.xmas ? "¡El villancico de La Porra!" : "El temazo de La Porra"}</b><small>${SONG.xmas ? "🔔 ¡Nuevo estreno navideño! Dale al play y sube el volumen 🔊" : "¡Estreno! Dale al play y sube el volumen 🔊"}</small></span><span class="pl">▶ Play</span></button>` : "";
 }
 /* ---------- Portada cómic «Cuentas claras y tortilla sin cebolla» (solo La Porra) ----------
    Gente cumplidora: la foto (en cómic) de los tres haciendo cuentas para pagar la tortilla, con los nombres de quienes la trajeron.
