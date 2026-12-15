@@ -489,7 +489,7 @@ h2.sec .chip{font-family:Barlow;letter-spacing:0;text-transform:none}
 .song .sub{margin:8px 0 0;font:700 16px/1.35 Inter,sans-serif;color:#ffd9f0}
 .song .stage{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;margin:14px auto 0}
 .song .vid{position:relative;width:100%;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 0 0 3px rgba(255,210,63,.85),0 0 40px rgba(255,59,141,.6),0 18px 40px rgba(0,0,0,.55);animation:sgGlow 1s ease-in-out infinite alternate}
-.song .vid iframe,.song .vid [id^=songPl]{position:absolute;inset:0;width:100%;height:100%;border:0}
+.song .vid iframe,.song .vid [id^=songPl]{position:absolute;inset:0;width:100%!important;height:100%!important;border:0;display:block}
 .song .vt{margin:14px 0 -6px;font:900 19px/1.1 "Barlow Condensed",sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#ffe27a;text-shadow:0 2px 0 rgba(0,0,0,.35)}
 .song .spk{font-size:30px;animation:sgBeat .5s ease-in-out infinite alternate}
 .song .eq{display:flex;align-items:flex-end;justify-content:center;gap:5px;height:42px;margin:14px 0 0}
@@ -524,6 +524,15 @@ h2.sec .chip{font-family:Barlow;letter-spacing:0;text-transform:none}
 .song.xmas .sub{color:#fff1d6}
 .song.xmas .vid{animation:sgXmas 1s ease-in-out infinite alternate}
 .song.xmas .eq i{background:linear-gradient(180deg,#ffd23f,#2ecc71)}
+/* con dos villancicos: más sitio para los vídeos */
+.song.two .eq{display:none}
+.song.two h2{font-size:clamp(34px,10vw,52px)}
+.song.two .sub{font-size:14px;margin-top:6px}
+.song.two .vt{margin-top:10px;font-size:17px}
+.song.two .stage{margin-top:8px}
+.song.two .snd{margin-top:10px;padding:11px 14px;font-size:19px}
+.song.two .row{margin-top:10px}
+.song.two .row a,.song.two .row button{padding:13px 8px}
 .song .snow{position:fixed;inset:-20px 0 0;pointer-events:none;opacity:.8;
   background-image:radial-gradient(3px 3px at 20px 30px,#fff,transparent),radial-gradient(2px 2px at 80px 120px,#fff,transparent),radial-gradient(3px 3px at 150px 60px,#fff,transparent),radial-gradient(2px 2px at 210px 170px,#fff,transparent),radial-gradient(2.5px 2.5px at 260px 20px,#fff,transparent);
   background-size:280px 200px;animation:sgSnow 9s linear infinite}
@@ -2196,7 +2205,7 @@ function showAnuncio(an, mega) {
 // Al dar al play en uno se para el otro. Como hay vídeo nuevo, vuelve a salir a pantalla completa las 3 primeras aperturas.
 const SONGS = [
   { id: "x91f7KLO7IQ", url: "https://youtu.be/x91f7KLO7IQ", title: "🎺 Llegó la Navidad · Cumbia en el Portal" },
-  { id: "U2xMxwmkr0w", url: "https://youtu.be/U2xMxwmkr0w", title: "🔔 El primer villancico de La Porra" },
+  { id: "U2xMxwmkr0w", url: "https://youtu.be/U2xMxwmkr0w", title: "🫏 Un burro en el portal" },
 ];
 const SONG = { id: SONGS[0].id, url: SONGS[0].url, aperturas: 3, xmas: true };
 let songYT = null;
@@ -2211,7 +2220,7 @@ function loadYT() {
 function showSong(then) {
   if (document.querySelector(".song")) return;
   const notes = Array.from({ length: 18 }, () => `<i class="nt" style="left:${(Math.random() * 96).toFixed(1)}%;--d:${(5 + Math.random() * 6).toFixed(1)}s;--w:${(-Math.random() * 9).toFixed(1)}s;--s:${(16 + Math.random() * 20).toFixed(0)}px">${(SONG.xmas ? ["🎄", "🎅", "⭐", "🔔", "🎁", "⚽", "🎶"] : ["🎵", "🎶", "⚽", "🔥", "🎤"])[Math.floor(Math.random() * (SONG.xmas ? 7 : 5))]}</i>`).join("");
-  const el = document.createElement("div"); el.className = "song quiet" + (SONG.xmas ? " xmas" : "");
+  const el = document.createElement("div"); el.className = "song quiet" + (SONG.xmas ? " xmas" : "") + (SONGS.length > 1 ? " two" : "");
   const wa = "https://wa.me/?text=" + encodeURIComponent("🎄🔔 ¡YA ESTÁN AQUÍ LOS VILLANCICOS DE LA PORRA! 🔔🎄\nSube el volumen y dale al play 👇\n" + SONGS.map((x) => x.title + " 👉 " + x.url).join("\n") + "\n🎅⚽ ¡Que suenen en la cena de Nochebuena!");
   el.innerHTML = `<div class="lz"></div>${SONG.xmas ? `<div class="snow"></div>` : ""}${notes}<button class="x" aria-label="Cerrar">✕</button><div class="in">
     <span class="tag">${SONG.xmas ? "🎄 Estreno navideño · Exclusiva 🎄" : "🔴 Estreno mundial · Exclusiva"}</span>
@@ -2224,9 +2233,15 @@ function showSong(then) {
   document.body.appendChild(el);
   // que quepa entero en la pantalla del móvil sin bajar: si no cabe, se encoge
   const box = el.querySelector(".in");
-  const fit = () => { if (!el.isConnected) return window.removeEventListener("resize", fit); box.style.zoom = "";
-    const h = box.offsetHeight, avail = el.clientHeight;
-    if (h > avail) box.style.zoom = String(Math.max(.5, (avail / h) * 0.96)); };
+  // en iPhone, encoger con zoom deja los vídeos de YouTube descuadrados (hueco blanco): primero se estrechan los vídeos
+  // y solo si aun así no cabe se usa zoom
+  const stages = [...el.querySelectorAll(".stage")];
+  // (si aun así no cabe, se encoge con transform, que no descuadra los vídeos)
+  const fit = () => { if (!el.isConnected) return window.removeEventListener("resize", fit); box.style.transform = ""; stages.forEach((s) => (s.style.width = ""));
+    const avail = el.clientHeight * 0.98, h = box.offsetHeight; if (h <= avail) return;
+    const vh = stages.reduce((a, s) => a + s.offsetHeight, 0);
+    if (vh) { const f = Math.max(.72, (vh - (h - avail)) / vh); stages.forEach((s) => (s.style.width = (f * 100).toFixed(1) + "%")); }
+    const h2 = box.offsetHeight; if (h2 > avail) { box.style.transformOrigin = "50% 0"; box.style.transform = `scale(${Math.max(.6, avail / h2).toFixed(3)})`; } };
   fit(); window.addEventListener("resize", fit); setTimeout(fit, 300);
   // pls: un reproductor por villancico; pl: el que está sonando (al empezar, el primero)
   const pls = []; let pl = null, done = false;
@@ -2243,7 +2258,7 @@ function showSong(then) {
   loadYT().then((YT) => {
     if (!YT || done) return;
     SONGS.forEach((x, i) => {
-      const p = new YT.Player("songPl" + i, { videoId: x.id,
+      const p = new YT.Player("songPl" + i, { videoId: x.id, width: "100%", height: "100%",
         playerVars: { autoplay: i === 0 ? 1 : 0, playsinline: 1, loop: 1, playlist: x.id, rel: 0, modestbranding: 1, controls: 1 },
         events: {
           onReady: () => {
