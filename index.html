@@ -489,7 +489,8 @@ h2.sec .chip{font-family:Barlow;letter-spacing:0;text-transform:none}
 .song .sub{margin:8px 0 0;font:700 16px/1.35 Inter,sans-serif;color:#ffd9f0}
 .song .stage{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;margin:14px auto 0}
 .song .vid{position:relative;width:100%;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 0 0 3px rgba(255,210,63,.85),0 0 40px rgba(255,59,141,.6),0 18px 40px rgba(0,0,0,.55);animation:sgGlow 1s ease-in-out infinite alternate}
-.song .vid iframe,.song .vid #songPl{position:absolute;inset:0;width:100%;height:100%;border:0}
+.song .vid iframe,.song .vid [id^=songPl]{position:absolute;inset:0;width:100%;height:100%;border:0}
+.song .vt{margin:14px 0 -6px;font:900 19px/1.1 "Barlow Condensed",sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#ffe27a;text-shadow:0 2px 0 rgba(0,0,0,.35)}
 .song .spk{font-size:30px;animation:sgBeat .5s ease-in-out infinite alternate}
 .song .eq{display:flex;align-items:flex-end;justify-content:center;gap:5px;height:42px;margin:14px 0 0}
 .song .eq i{width:8px;border-radius:4px;background:linear-gradient(180deg,#ffd23f,#ff3b8d);animation:sgEq .9s ease-in-out infinite alternate}
@@ -2191,7 +2192,13 @@ function showAnuncio(an, mega) {
 // y la barra 🎶 sigue arriba de la primera página para volver a ponerlo cuando quieras.
 // 15/12/2026: ¡villancico de La Porra! (U2xMxwmkr0w) sustituye al temazo; como es un vídeo nuevo, vuelve a salir a pantalla completa
 // las 3 primeras aperturas en cada móvil, con decoración navideña.
-const SONG = { id: "U2xMxwmkr0w", url: "https://youtu.be/U2xMxwmkr0w", aperturas: 3, xmas: true };
+// 16/12/2026: dos villancicos en la misma pantalla: el nuevo «Llegó la Navidad» (x91f7KLO7IQ) arriba, que arranca solo, y el anterior debajo.
+// Al dar al play en uno se para el otro. Como hay vídeo nuevo, vuelve a salir a pantalla completa las 3 primeras aperturas.
+const SONGS = [
+  { id: "x91f7KLO7IQ", url: "https://youtu.be/x91f7KLO7IQ", title: "🎺 Llegó la Navidad · Cumbia en el Portal" },
+  { id: "U2xMxwmkr0w", url: "https://youtu.be/U2xMxwmkr0w", title: "🔔 El primer villancico de La Porra" },
+];
+const SONG = { id: SONGS[0].id, url: SONGS[0].url, aperturas: 3, xmas: true };
 let songYT = null;
 function loadYT() {
   return new Promise((res) => {
@@ -2205,12 +2212,12 @@ function showSong(then) {
   if (document.querySelector(".song")) return;
   const notes = Array.from({ length: 18 }, () => `<i class="nt" style="left:${(Math.random() * 96).toFixed(1)}%;--d:${(5 + Math.random() * 6).toFixed(1)}s;--w:${(-Math.random() * 9).toFixed(1)}s;--s:${(16 + Math.random() * 20).toFixed(0)}px">${(SONG.xmas ? ["🎄", "🎅", "⭐", "🔔", "🎁", "⚽", "🎶"] : ["🎵", "🎶", "⚽", "🔥", "🎤"])[Math.floor(Math.random() * (SONG.xmas ? 7 : 5))]}</i>`).join("");
   const el = document.createElement("div"); el.className = "song quiet" + (SONG.xmas ? " xmas" : "");
-  const wa = "https://wa.me/?text=" + encodeURIComponent("🎄🔔 ¡YA ESTÁ AQUÍ EL VILLANCICO DE LA PORRA! 🔔🎄\nSube el volumen y dale al play 👉 " + SONG.url + "\n🎅⚽ ¡Que suene en la cena de Nochebuena!");
+  const wa = "https://wa.me/?text=" + encodeURIComponent("🎄🔔 ¡YA ESTÁN AQUÍ LOS VILLANCICOS DE LA PORRA! 🔔🎄\nSube el volumen y dale al play 👇\n" + SONGS.map((x) => x.title + " 👉 " + x.url).join("\n") + "\n🎅⚽ ¡Que suenen en la cena de Nochebuena!");
   el.innerHTML = `<div class="lz"></div>${SONG.xmas ? `<div class="snow"></div>` : ""}${notes}<button class="x" aria-label="Cerrar">✕</button><div class="in">
     <span class="tag">${SONG.xmas ? "🎄 Estreno navideño · Exclusiva 🎄" : "🔴 Estreno mundial · Exclusiva"}</span>
-    <h2>${SONG.xmas ? "¡El villancico<br>de La Porra!" : "¡El temazo<br>de La Porra!"}</h2>
+    <h2>${SONG.xmas ? "¡Los villancicos<br>de La Porra!" : "¡El temazo<br>de La Porra!"}</h2>
     <p class="sub">${SONG.xmas ? "Hay que ver cómo han evolucionado los peces en el río para llegar a este villancico." : "🎤 La canción oficial de la temporada. Sube el volumen a tope 🔊 y que se entere todo el barrio."}</p>
-    <div class="stage"><div class="vid"><div id="songPl"></div></div></div>
+    ${SONGS.map((x, i) => `<p class="vt">${esc(x.title)}</p><div class="stage"><div class="vid"><div id="songPl${i}"></div></div></div>`).join("")}
     <button class="snd" type="button">${SONG.xmas ? "🔔 ¡Toca aquí y que suenen las zambombas!" : "🔊 ¡Toca aquí y dale caña!"}</button>
     <div class="eq">${Array.from({ length: 13 }, (_, i) => `<i style="animation-delay:${(-(i * 0.37) % 0.9).toFixed(2)}s;animation-duration:${(0.55 + (i % 4) * 0.12).toFixed(2)}s"></i>`).join("")}</div>
     <div class="row"><a class="wa" href="${wa}" target="_blank" rel="noopener">📲 Pásala</a><button class="go" type="button">${SONG.xmas ? "🎁 ¡A la Porra!" : "⚽ ¡A la Porra!"}</button></div></div>`;
@@ -2221,29 +2228,36 @@ function showSong(then) {
     const h = box.offsetHeight, avail = el.clientHeight;
     if (h > avail) box.style.zoom = String(Math.max(.5, (avail / h) * 0.96)); };
   fit(); window.addEventListener("resize", fit); setTimeout(fit, 300);
-  let pl = null, done = false;
+  // pls: un reproductor por villancico; pl: el que está sonando (al empezar, el primero)
+  const pls = []; let pl = null, done = false;
   const quiet = (q) => { if (el.classList.contains("quiet") !== q) { el.classList.toggle("quiet", q); fit(); } };
   const check = () => { if (!pl || !pl.getPlayerState) return; try { quiet(pl.isMuted() || pl.getPlayerState() !== 1); } catch (e) {} };
+  // si empieza a sonar uno, el otro se para
+  const onState = (p) => (ev) => { if (ev && ev.data === 1 && p !== pl) { pls.forEach((o) => { if (o !== p) try { o.pauseVideo(); } catch (e) {} }); pl = p; try { p.unMute(); p.setVolume(100); } catch (e) {} } check(); };
   // el navegador solo deja sonar el vídeo si hay un toque: al primer toque en cualquier sitio se activa el sonido
   const sound = () => { if (!pl || !pl.unMute) return; try { pl.unMute(); pl.setVolume(100); pl.playVideo(); } catch (e) {} setTimeout(check, 600); };
-  const onTap = (e) => { if (e.target.closest(".x,.go,.wa")) return; sound(); };
+  const onTap = (e) => { if (e.target.closest(".x,.go,.wa,.vid")) return; sound(); };
   el.addEventListener("click", onTap);
   el.querySelector(".snd").onclick = sound;
   const tm = setInterval(check, 1500);
   loadYT().then((YT) => {
     if (!YT || done) return;
-    pl = songYT = new YT.Player("songPl", { videoId: SONG.id,
-      playerVars: { autoplay: 1, playsinline: 1, loop: 1, playlist: SONG.id, rel: 0, modestbranding: 1, controls: 1 },
-      events: {
-        onReady: () => {
-          // primero intenta sonar con volumen; si el navegador lo bloquea, arranca en silencio y pide un toque
-          try { pl.unMute(); pl.setVolume(100); pl.playVideo(); } catch (e) {}
-          setTimeout(() => { try { if (pl.getPlayerState() !== 1) { pl.mute(); pl.playVideo(); } } catch (e) {} check(); }, 900);
-        },
-        onStateChange: check,
-      } });
+    SONGS.forEach((x, i) => {
+      const p = new YT.Player("songPl" + i, { videoId: x.id,
+        playerVars: { autoplay: i === 0 ? 1 : 0, playsinline: 1, loop: 1, playlist: x.id, rel: 0, modestbranding: 1, controls: 1 },
+        events: {
+          onReady: () => {
+            if (i !== 0 || pl !== p) return;
+            // primero intenta sonar con volumen; si el navegador lo bloquea, arranca en silencio y pide un toque
+            try { p.unMute(); p.setVolume(100); p.playVideo(); } catch (e) {}
+            setTimeout(() => { try { if (pl === p && p.getPlayerState() !== 1) { p.mute(); p.playVideo(); } } catch (e) {} check(); }, 900);
+          },
+          onStateChange: (ev) => onState(p)(ev),
+        } });
+      pls.push(p); if (i === 0) pl = songYT = p;
+    });
   });
-  const close = () => { done = true; clearInterval(tm); try { pl && pl.stopVideo && pl.stopVideo(); pl && pl.destroy && pl.destroy(); } catch (e) {} songYT = null;
+  const close = () => { done = true; clearInterval(tm); pls.forEach((p) => { try { p.stopVideo && p.stopVideo(); p.destroy && p.destroy(); } catch (e) {} }); songYT = null;
     el.style.transition = "opacity .25s"; el.style.opacity = "0"; setTimeout(() => { el.remove(); if (then) then(); else if (S.data && S.data.me && S.data.me.profileDone) checkDuels(); }, 260); };
   el.querySelector(".x").onclick = close;
   el.querySelector(".go").onclick = close;
@@ -2308,7 +2322,7 @@ function hwyBanner() {
     <span class="tx"><small>🎮 Aprende inglés como en un videojuego</small><b>HEADWAY.CO</b><em>⏱️ 10 min al día · A1 → C1 · 🎁 Gratis</em></span><span class="cta">✈️ Probar</span></a>`;
 }
 function songBar() {
-  return LIGA_ID === "1" && S.tab === "jornada" ? `<button class="songbar${SONG.xmas ? " xmas" : ""}" data-song type="button"><span class="ic">${SONG.xmas ? "🎄" : "🎶"}</span><span><b>${SONG.xmas ? "¡El villancico de La Porra!" : "El temazo de La Porra"}</b><small>${SONG.xmas ? "🔔 ¡Nuevo estreno navideño! Dale al play y sube el volumen 🔊" : "¡Estreno! Dale al play y sube el volumen 🔊"}</small></span><span class="pl">▶ Play</span></button>` : "";
+  return LIGA_ID === "1" && S.tab === "jornada" ? `<button class="songbar${SONG.xmas ? " xmas" : ""}" data-song type="button"><span class="ic">${SONG.xmas ? "🎄" : "🎶"}</span><span><b>${SONG.xmas ? "¡Los villancicos de La Porra!" : "El temazo de La Porra"}</b><small>${SONG.xmas ? "🎺 ¡Nuevo: Llegó la Navidad! Dale al play y sube el volumen 🔊" : "¡Estreno! Dale al play y sube el volumen 🔊"}</small></span><span class="pl">▶ Play</span></button>` : "";
 }
 /* ---------- Portada cómic «Cuentas claras y tortilla sin cebolla» (solo La Porra) ----------
    Gente cumplidora: la foto (en cómic) de los tres haciendo cuentas para pagar la tortilla, con los nombres de quienes la trajeron.
