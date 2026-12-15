@@ -1,5 +1,5 @@
 {
- "version": "2026-12-14.1",
+ "version": "2026-12-15.1",
  "season": "2026-27",
  "note": "Horas oficiales hasta la jornada 18. tbc=true: hora por confirmar (fecha aproximada del fin de semana).",
  "jornadas": [
@@ -225,7 +225,11 @@
      "home": "Espanyol",
      "away": "Celta",
      "kickoff": "2026-12-14T21:00:00+01:00",
-     "tbc": false
+     "tbc": false,
+     "result": {
+      "h": 1,
+      "a": 1
+     }
     },
     {
      "home": "Málaga",
