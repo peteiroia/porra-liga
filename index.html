@@ -2209,7 +2209,7 @@ function showSong(then) {
   el.innerHTML = `<div class="lz"></div>${SONG.xmas ? `<div class="snow"></div>` : ""}${notes}<button class="x" aria-label="Cerrar">✕</button><div class="in">
     <span class="tag">${SONG.xmas ? "🎄 Estreno navideño · Exclusiva 🎄" : "🔴 Estreno mundial · Exclusiva"}</span>
     <h2>${SONG.xmas ? "¡El villancico<br>de La Porra!" : "¡El temazo<br>de La Porra!"}</h2>
-    <p class="sub">${SONG.xmas ? "🐟 → 🐠 → 🐬 → 🦈 Siglos de evolución: los peces en el río salieron del agua, aprendieron a cantar… y se convirtieron en ESTE villancico. Sube el volumen a tope 🔊 y que suene hasta Reyes 👑" : "🎤 La canción oficial de la temporada. Sube el volumen a tope 🔊 y que se entere todo el barrio."}</p>
+    <p class="sub">${SONG.xmas ? "Hay que ver cómo han evolucionado los peces en el río para llegar a este villancico." : "🎤 La canción oficial de la temporada. Sube el volumen a tope 🔊 y que se entere todo el barrio."}</p>
     <div class="stage"><div class="vid"><div id="songPl"></div></div></div>
     <button class="snd" type="button">${SONG.xmas ? "🔔 ¡Toca aquí y que suenen las zambombas!" : "🔊 ¡Toca aquí y dale caña!"}</button>
     <div class="eq">${Array.from({ length: 13 }, (_, i) => `<i style="animation-delay:${(-(i * 0.37) % 0.9).toFixed(2)}s;animation-duration:${(0.55 + (i % 4) * 0.12).toFixed(2)}s"></i>`).join("")}</div>
