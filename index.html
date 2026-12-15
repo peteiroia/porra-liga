@@ -2207,7 +2207,8 @@ const SONGS = [
   { id: "x91f7KLO7IQ", url: "https://youtu.be/x91f7KLO7IQ", title: "🎺 Llegó la Navidad · Cumbia en el Portal" },
   { id: "U2xMxwmkr0w", url: "https://youtu.be/U2xMxwmkr0w", title: "🫏 Un burro en el portal" },
 ];
-const SONG = { id: SONGS[0].id, url: SONGS[0].url, aperturas: 3, xmas: true };
+// 16/12/2026: ahora salen a pantalla completa CADA VEZ que se abre la app (no solo las 3 primeras), hasta Reyes (6/1/2027 incluido).
+const SONG = { id: SONGS[0].id, url: SONGS[0].url, aperturas: Infinity, until: Date.parse("2027-01-07T00:00:00+01:00"), xmas: true };
 let songYT = null;
 function loadYT() {
   return new Promise((res) => {
@@ -2385,7 +2386,7 @@ function checkDuels() {
   // nuevo temazo: a pantalla completa nada más abrir la app, las SONG.aperturas primeras veces (solo La Porra)
   if (LIGA_ID === "1" && !S.songShown && S.data.me.profileDone && !document.querySelector(".duel,.heist,.champ,.final,.sheet-bg,.tort-show,.call,.cnd")) {
     S.songShown = true; let n = 0; try { n = Number(ls.get("porra_song_" + SONG.id) || 0); } catch (e) {}
-    if (n < SONG.aperturas) { ls.set("porra_song_" + SONG.id, String(n + 1)); showSong(); return; }
+    if (n < SONG.aperturas && (!SONG.until || serverNow() < SONG.until)) { ls.set("porra_song_" + SONG.id, String(n + 1)); showSong(); return; }
   }
   // portada cómic «Cuentas claras y tortilla sin cebolla»: cada vez que se abre la app hasta COND.until (solo La Porra)
   if (LIGA_ID === "1" && !S.condShown && S.data.me.profileDone && serverNow() < COND.until && !document.querySelector(".duel,.heist,.champ,.final,.sheet-bg,.tort-show,.call")) { S.condShown = true; if (showCondenados()) return; }
@@ -2917,7 +2918,9 @@ halloween();
 /* ---------- Arranque ---------- */
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 window.addEventListener("hashchange", () => { const t = location.hash.slice(1); if (t && t !== S.tab) { S.tab = t; render(); } });
-document.addEventListener("visibilitychange", () => { if (document.hidden) { if (S.flushSaves) S.flushSaves(); } else refresh(true); });
+// al volver a la app tras más de 5 min fuera cuenta como abrirla otra vez: los villancicos vuelven a salir a pantalla completa
+let hiddenAt = 0;
+document.addEventListener("visibilitychange", () => { if (document.hidden) { hiddenAt = Date.now(); if (S.flushSaves) S.flushSaves(); } else { if (hiddenAt && Date.now() - hiddenAt > 5 * 60e3) S.songShown = false; refresh(true); } });
 // Cada 30 s: refresca contadores; si un partido acaba de cerrar o empezar, vuelve a pedir datos
 let lastSig = "";
 setInterval(() => {
