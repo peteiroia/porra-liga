@@ -2224,9 +2224,32 @@ const SONGS = [
   { id: "x91f7KLO7IQ", url: "https://youtu.be/x91f7KLO7IQ", title: "🎺 Llegó la Navidad · Cumbia en el Portal" },
   { id: "U2xMxwmkr0w", url: "https://youtu.be/U2xMxwmkr0w", title: "🫏 Un burro en el portal" },
   // 16/12/2026: dos villancicos más; con cuatro se ponen en cuadrícula 2×2 para que quepan todos sin bajar
-  { id: "7q-mAlvhN-E", url: "https://youtu.be/7q-mAlvhN-E", title: "🔔 Villancico 3" },
-  { id: "DFRxQ_iAtaY", url: "https://youtu.be/DFRxQ_iAtaY", title: "⭐ Villancico 4" },
+  // sin título fijo: la app saca el título real de YouTube y lo guarda en el móvil (ver songTitle)
+  { id: "7q-mAlvhN-E", url: "https://youtu.be/7q-mAlvhN-E", emoji: "🔔" },
+  { id: "DFRxQ_iAtaY", url: "https://youtu.be/DFRxQ_iAtaY", emoji: "⭐" },
 ];
+// título de cada villancico: el fijo si lo tiene; si no, el de YouTube (guardado en el móvil tras la primera carga)
+const SONG_TKEY = "porraSongTitles";
+let songTitles = {};
+try { songTitles = JSON.parse(localStorage.getItem(SONG_TKEY) || "{}") || {}; } catch (e) {}
+const songTitle = (x) => x.title || (songTitles[x.id] ? (x.emoji ? x.emoji + " " : "") + songTitles[x.id] : (x.emoji || "🎄") + " Villancico de La Porra");
+function setSongTitle(id, t) {
+  t = String(t || "").trim(); const x = SONGS.find((y) => y.id === id);
+  if (!t || !x || x.title || songTitles[id] === t) return;
+  songTitles[id] = t; try { localStorage.setItem(SONG_TKEY, JSON.stringify(songTitles)); } catch (e) {}
+  document.querySelectorAll(`[data-st="${id}"]`).forEach((el) => (el.textContent = songTitle(x)));
+}
+// pide a YouTube (oEmbed) los títulos que falten; si falla, prueba con noembed; el reproductor también lo rellena al cargar
+let songTitlesAsked = false;
+function loadSongTitles() {
+  if (songTitlesAsked) return; songTitlesAsked = true;
+  SONGS.filter((x) => !x.title && !songTitles[x.id]).forEach((x) => {
+    const w = "https://www.youtube.com/watch?v=" + x.id;
+    fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent(w)).then((r) => (r.ok ? r.json() : Promise.reject()))
+      .catch(() => fetch("https://noembed.com/embed?url=" + encodeURIComponent(w)).then((r) => r.json()))
+      .then((d) => d && d.title && setSongTitle(x.id, d.title)).catch(() => { songTitlesAsked = false; });
+  });
+}
 // 16/12/2026: salen a pantalla completa SIEMPRE que se abre la app, hasta Reyes (6/1/2027 incluido); después ya no salen solos.
 const SONG = { id: SONGS[0].id, url: SONGS[0].url, aperturas: Infinity, until: Date.parse("2027-01-07T00:00:00+01:00"), xmas: true };
 let songYT = null;
@@ -2240,14 +2263,15 @@ function loadYT() {
 }
 function showSong(then) {
   if (document.querySelector(".song")) return;
+  loadSongTitles();
   const notes = Array.from({ length: 18 }, () => `<i class="nt" style="left:${(Math.random() * 96).toFixed(1)}%;--d:${(5 + Math.random() * 6).toFixed(1)}s;--w:${(-Math.random() * 9).toFixed(1)}s;--s:${(16 + Math.random() * 20).toFixed(0)}px">${(SONG.xmas ? ["🎄", "🎅", "⭐", "🔔", "🎁", "⚽", "🎶"] : ["🎵", "🎶", "⚽", "🔥", "🎤"])[Math.floor(Math.random() * (SONG.xmas ? 7 : 5))]}</i>`).join("");
   const el = document.createElement("div"); el.className = "song quiet" + (SONG.xmas ? " xmas" : "") + (SONGS.length > 1 ? " two" : "") + (SONGS.length > 2 ? " four" : "");
-  const wa = "https://wa.me/?text=" + encodeURIComponent("🎄🔔 ¡YA ESTÁN AQUÍ LOS VILLANCICOS DE LA PORRA! 🔔🎄\nSube el volumen y dale al play 👇\n" + SONGS.map((x) => x.title + " 👉 " + x.url).join("\n") + "\n🎅⚽ ¡Que suenen en la cena de Nochebuena!");
+  const wa = "https://wa.me/?text=" + encodeURIComponent("🎄🔔 ¡YA ESTÁN AQUÍ LOS VILLANCICOS DE LA PORRA! 🔔🎄\nSube el volumen y dale al play 👇\n" + SONGS.map((x) => songTitle(x) + " 👉 " + x.url).join("\n") + "\n🎅⚽ ¡Que suenen en la cena de Nochebuena!");
   el.innerHTML = `<div class="lz"></div>${SONG.xmas ? `<div class="snow"></div>` : ""}${notes}<button class="x" aria-label="Cerrar">✕</button><div class="in">
     <span class="tag">${SONG.xmas ? "🎄 Estreno navideño · Exclusiva 🎄" : "🔴 Estreno mundial · Exclusiva"}</span>
     <h2>${SONG.xmas ? "¡Los villancicos<br>de La Porra!" : "¡El temazo<br>de La Porra!"}</h2>
     <p class="sub">${SONG.xmas ? "Hay que ver cómo han evolucionado los peces en el río para llegar a este villancico." : "🎤 La canción oficial de la temporada. Sube el volumen a tope 🔊 y que se entere todo el barrio."}</p>
-    <div class="vids">${SONGS.map((x, i) => `<div class="vc"><p class="vt">${esc(x.title)}</p><div class="stage"><div class="vid"><div id="songPl${i}"></div></div></div></div>`).join("")}</div>
+    <div class="vids">${SONGS.map((x, i) => `<div class="vc"><p class="vt" data-st="${x.id}">${esc(songTitle(x))}</p><div class="stage"><div class="vid"><div id="songPl${i}"></div></div></div></div>`).join("")}</div>
     <button class="snd" type="button">${SONG.xmas ? "🔔 ¡Toca aquí y que suenen las zambombas!" : "🔊 ¡Toca aquí y dale caña!"}</button>
     <div class="eq">${Array.from({ length: 13 }, (_, i) => `<i style="animation-delay:${(-(i * 0.37) % 0.9).toFixed(2)}s;animation-duration:${(0.55 + (i % 4) * 0.12).toFixed(2)}s"></i>`).join("")}</div>
     <div class="row"><a class="wa" href="${wa}" target="_blank" rel="noopener">📲 Pásala</a><button class="go" type="button">${SONG.xmas ? "🎁 ¡A la Porra!" : "⚽ ¡A la Porra!"}</button></div></div>`;
@@ -2283,6 +2307,7 @@ function showSong(then) {
         playerVars: { autoplay: i === 0 ? 1 : 0, playsinline: 1, loop: 1, playlist: x.id, rel: 0, modestbranding: 1, controls: 1 },
         events: {
           onReady: () => {
+            try { const d = p.getVideoData && p.getVideoData(); if (d && d.title) setSongTitle(x.id, d.title); } catch (e) {}
             if (i !== 0 || pl !== p) return;
             // primero intenta sonar con volumen; si el navegador lo bloquea, arranca en silencio y pide un toque
             try { p.unMute(); p.setVolume(100); p.playVideo(); } catch (e) {}
@@ -2361,8 +2386,9 @@ function hwyBanner() {
 const songPlaylist = (i = 0) => "https://www.youtube.com/watch_videos?video_ids=" + SONGS.slice(i).concat(SONGS.slice(0, i)).map((x) => x.id).join(",");
 function songList() {
   if (!SONG.xmas || SONGS.length < 2) return "";
+  setTimeout(loadSongTitles, 0);
   return `<div class="songlist"><div class="sh"><span>🎧 Elige villancico</span><a href="${songPlaylist(0)}" target="_blank" rel="noopener">▶ Playlist en YouTube</a></div>
-    <div class="ls">${SONGS.map((x, i) => `<a href="${songPlaylist(i)}" target="_blank" rel="noopener"><i>▶</i><span>${esc(x.title)}</span></a>`).join("")}</div></div>`;
+    <div class="ls">${SONGS.map((x, i) => `<a href="${songPlaylist(i)}" target="_blank" rel="noopener"><i>▶</i><span data-st="${x.id}">${esc(songTitle(x))}</span></a>`).join("")}</div></div>`;
 }
 function songBar() {
   return LIGA_ID === "1" && S.tab === "jornada" ? `<button class="songbar${SONG.xmas ? " xmas" : ""}" data-song type="button"><span class="ic">${SONG.xmas ? "🎄" : "🎶"}</span><span><b>${SONG.xmas ? "¡Los villancicos de La Porra!" : "El temazo de La Porra"}</b><small>${SONG.xmas ? `🎶 ¡${SONGS.length} villancicos! Dale al play y sube el volumen 🔊` : "¡Estreno! Dale al play y sube el volumen 🔊"}</small></span><span class="pl">▶ Play</span></button>` + songList() : "";
