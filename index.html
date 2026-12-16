@@ -560,7 +560,7 @@ h2.sec .chip{font-family:Barlow;letter-spacing:0;text-transform:none}
 .song.four h2{font-size:clamp(32px,9.5vw,50px)}
 .song.four .in{max-width:560px}
 .song.four .eq{display:none}
-.song .now{margin:10px 0 6px;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song .now{margin:10px 0 6px;font-size:16px;line-height:1.1}
 .song .now .lbl{color:#fff}
 .song.four .stage{margin:0 auto}
 .song .picks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
@@ -572,7 +572,7 @@ h2.sec .chip{font-family:Barlow;letter-spacing:0;text-transform:none}
 .song .pk .sp{position:absolute;font-style:normal;font-size:18px;pointer-events:none;animation:sgTw 1.3s ease-in-out infinite alternate}
 .song .pk .s1{top:-8px;left:-6px}.song .pk .s2{top:-10px;right:-4px;animation-delay:-.4s;font-size:15px}
 .song .pk .s3{bottom:46px;left:-8px;animation-delay:-.8s;font-size:14px}.song .pk .s4{bottom:44px;right:-8px;animation-delay:-.2s}
-.song .pk .pt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;height:2.1em;font:900 15px/1.05 "Barlow Condensed",sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#ffe27a;word-break:break-word}
+.song .pk .pt{display:block;min-height:2.1em;font:900 14px/1.05 "Barlow Condensed",sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#ffe27a;word-break:break-word}
 .song .pk.on{border-color:#2ecc71;box-shadow:0 0 0 2px rgba(46,204,113,.5),0 0 26px rgba(46,204,113,.6)}
 .song .pk.on .pb{background:#2ecc71;color:#fff;text-indent:0;animation:sgBeat .5s ease-in-out infinite alternate}
 .song .pk.on .pt{color:#fff}
@@ -2249,20 +2249,21 @@ function showAnuncio(an, mega) {
 // 16/12/2026: dos villancicos en la misma pantalla: el nuevo «Llegó la Navidad» (x91f7KLO7IQ) arriba, que arranca solo, y el anterior debajo.
 // Al dar al play en uno se para el otro. Como hay vídeo nuevo, vuelve a salir a pantalla completa las 3 primeras aperturas.
 const SONGS = [
-  { id: "x91f7KLO7IQ", url: "https://youtu.be/x91f7KLO7IQ", title: "🎺 Llegó la Navidad" },
-  { id: "U2xMxwmkr0w", url: "https://youtu.be/U2xMxwmkr0w", title: "🫏 Un burro en el portal" },
+  { id: "x91f7KLO7IQ", url: "https://youtu.be/x91f7KLO7IQ", title: "Llegó la Navidad" },
+  { id: "U2xMxwmkr0w", url: "https://youtu.be/U2xMxwmkr0w", title: "Un burro en el portal" },
   // 16/12/2026: dos villancicos más; con cuatro se ponen en cuadrícula 2×2 para que quepan todos sin bajar
   // sin título fijo: la app saca el título real de YouTube y lo guarda en el móvil (ver songTitle)
-  { id: "7q-mAlvhN-E", url: "https://youtu.be/7q-mAlvhN-E", emoji: "🔔" },
-  { id: "DFRxQ_iAtaY", url: "https://youtu.be/DFRxQ_iAtaY", emoji: "⭐" },
+  { id: "7q-mAlvhN-E", url: "https://youtu.be/7q-mAlvhN-E" },
+  { id: "DFRxQ_iAtaY", url: "https://youtu.be/DFRxQ_iAtaY" },
 ];
 // 16/12/2026: las canciones del Petrix (las que han sonado antes en La Porra), en su propia lista y pantalla.
 // Sin título fijo salvo «Perreo por la paz»: la app saca el título real de YouTube y lo guarda en el móvil.
 const PETRIX = [
-  { id: "Yicu98W0eZ0", url: "https://youtu.be/Yicu98W0eZ0", emoji: "🎤", fb: "Canción del Petrix" },
-  { id: "eNrvceIzD9Y", url: "https://youtu.be/eNrvceIzD9Y", emoji: "🎤", fb: "Canción del Petrix" },
-  { id: "7rgYxKOlwo8", url: "https://youtube.com/shorts/7rgYxKOlwo8", emoji: "🎤", fb: "Canción del Petrix" },
-  { id: "Yya_QI6TQMk", url: "https://youtu.be/Yya_QI6TQMk", title: "🔥 Perreo por la paz" },
+  { id: "TPFsYeDfBkY", url: "https://youtu.be/TPFsYeDfBkY", title: "A Voz de Riazor (A cumbia do Dépor)" },
+  { id: "Yicu98W0eZ0", url: "https://youtu.be/Yicu98W0eZ0", fb: "Canción del Petrix" },
+  { id: "eNrvceIzD9Y", url: "https://youtu.be/eNrvceIzD9Y", fb: "Canción del Petrix" },
+  { id: "7rgYxKOlwo8", url: "https://youtube.com/shorts/7rgYxKOlwo8", fb: "Canción del Petrix" },
+  { id: "Yya_QI6TQMk", url: "https://youtu.be/Yya_QI6TQMk", title: "Perreo por la paz" },
 ];
 const ALLSONGS = () => SONGS.concat(PETRIX);
 // título de cada villancico: el fijo si lo tiene; si no, el de YouTube (guardado en el móvil tras la primera carga)
@@ -2277,7 +2278,9 @@ const cleanSongT = (t) => { const o = String(t || "").trim(), q = /^[\s.,:;\-–
   const c = o.replace(/\s*\([^)]*\)|\s*\[[^\]]*\]/g, "").replace(/#\S+/g, "").split(/\s+[-–—|]\s+|\.\s+|\s*\|\s*/)
     .map((x) => x.replace(q, "").trim()).filter((x) => x && !junk(x)).join(" - ");
   return c || o; };
-const songTitle = (x) => x.title || (songTitles[x.id] ? (x.emoji ? x.emoji + " " : "") + cleanSongT(songTitles[x.id]) : (x.emoji || "🎄") + " " + (x.fb || "Villancico"));
+// sin emoticonos en los títulos de las canciones
+const noEmoji = (t) => String(t || "").replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}\uFE0F\u200D\u20E3]/gu, "").replace(/\s{2,}/g, " ").trim();
+const songTitle = (x) => noEmoji(x.title || (songTitles[x.id] ? cleanSongT(songTitles[x.id]) : x.fb || "Villancico")) || x.fb || "Villancico";
 function setSongTitle(id, t) {
   t = String(t || "").trim(); const x = ALLSONGS().find((y) => y.id === id);
   if (!t || !x || x.title || songTitles[id] === t) return;
