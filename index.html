@@ -2270,11 +2270,13 @@ const SONG_TKEY = "porraSongTitles";
 let songTitles = {};
 try { songTitles = JSON.parse(localStorage.getItem(SONG_TKEY) || "{}") || {}; } catch (e) {}
 // título corto: solo el nombre de la canción (sin «villancico infantil», artista, paréntesis…), para que queden todos alineados
-const cleanSongT = (t) => { const o = String(t || "").trim(), q = /^[\s.,:;\-–—"'“”«»]+|[\s.,:;\-–—"'“”«»]+$/g;
-  const parts = o.replace(/#\S+/g, "").replace(/\s*[([].*$/, "").split(/\s+[-–—|·•:]\s+|\.\s+|,\s+|\s*\|\s*/)
-    .map((x) => x.replace(q, "").trim())
-    .filter((x) => x && !/^(el\s+)?petrix$/i.test(x) && !/^(villancicos?|canci[oó]n(es)?|m[uú]sica)(\s+(infantil(es)?|navide[ñn]os?|de\s+navidad|para\s+niños))*$/i.test(x) && !/\b(official|oficial|videoclip|v[ií]deo\s*clip|lyrics?|letra|audio)\b/i.test(x));
-  const c = parts[0]; return c ? c.charAt(0).toUpperCase() + c.slice(1) : o; };
+// título corto: se quita SOLO lo que va entre paréntesis o corchetes (p. ej. «(Villancico infantil)»), los hashtags y los trozos sueltos
+// que no son el nombre de la canción («villancico infantil», «Petrix», «Official Video»…); el nombre de la canción se deja entero
+const cleanSongT = (t) => { const o = String(t || "").trim(), q = /^[\s.,:;\-–—|"'“”«»]+|[\s.,:;\-–—|"'“”«»]+$/g;
+  const junk = (x) => /^(el\s+)?petrix$/i.test(x) || /^(villancicos?|canci[oó]n(es)?|m[uú]sica)(\s+(infantil(es)?|navide[ñn]os?|de\s+navidad|para\s+niños))*$/i.test(x) || /^(official|oficial|videoclip|v[ií]deo(\s*clip)?|lyrics?|letra|audio)(\s+(official|oficial|video|v[ií]deo|audio|lyrics?))*$/i.test(x);
+  const c = o.replace(/\s*\([^)]*\)|\s*\[[^\]]*\]/g, "").replace(/#\S+/g, "").split(/\s+[-–—|]\s+|\.\s+|\s*\|\s*/)
+    .map((x) => x.replace(q, "").trim()).filter((x) => x && !junk(x)).join(" - ");
+  return c || o; };
 const songTitle = (x) => x.title || (songTitles[x.id] ? (x.emoji ? x.emoji + " " : "") + cleanSongT(songTitles[x.id]) : (x.emoji || "🎄") + " " + (x.fb || "Villancico"));
 function setSongTitle(id, t) {
   t = String(t || "").trim(); const x = ALLSONGS().find((y) => y.id === id);
@@ -2456,7 +2458,10 @@ function songList() {
   return `<div class="songcols${xm ? " two" : ""}">${xm ? songSection(SONGS, "xmas", "🎄 Villancicos", "") : ""}${songSection(PETRIX, "petrix", "🎤 Canciones del Petrix", "px")}</div>`;
 }
 function songBar() {
-  return LIGA_ID === "1" && S.tab === "jornada" ? songList() : "";
+  if (LIGA_ID !== "1" || S.tab !== "jornada") return "";
+  // la barra de los villancicos sigue arriba hasta que se quitan (8/1/2027)
+  const bar = SONG.xmas && serverNow() < XMAS_LIST_UNTIL ? `<button class="songbar xmas" data-song type="button"><span class="ic">🎄</span><span><b>¡Los villancicos de La Porra!</b><small>🎶 ¡${SONGS.length} villancicos! Dale al play y sube el volumen 🔊</small></span><span class="pl">▶ Play</span></button>` : "";
+  return bar + songList();
 }
 /* ---------- Portada cómic «Cuentas claras y tortilla sin cebolla» (solo La Porra) ----------
    Gente cumplidora: la foto (en cómic) de los tres haciendo cuentas para pagar la tortilla, con los nombres de quienes la trajeron.
