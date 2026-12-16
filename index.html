@@ -510,6 +510,14 @@ h2.sec .chip{font-family:Barlow;letter-spacing:0;text-transform:none}
 .songbar .ic{font-size:28px;animation:sgBeat .5s ease-in-out infinite alternate}
 .songbar b{display:block;font:900 19px/1.05 "Barlow Condensed",sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#ffe27a}
 .songbar small{color:#ffd9f0;font-size:13px}
+/* lista de villancicos dentro de la app: al elegir uno se abre YouTube como playlist empezando por ese */
+.songlist{margin:-4px 0 12px;padding:10px;border-radius:16px;border:1px solid rgba(255,210,63,.45);background:linear-gradient(160deg,rgba(230,57,70,.22),rgba(11,61,42,.4))}
+.songlist .sh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 8px;color:#ffe27a;font:900 15px/1.1 "Barlow Condensed",sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.songlist .sh a{flex:none;padding:6px 10px;border-radius:999px;background:#ff0033;color:#fff;text-decoration:none;font:800 12px/1 Inter,sans-serif;letter-spacing:0;text-transform:none}
+.songlist .ls{display:grid;grid-template-columns:1fr;gap:6px}
+.songlist .ls a{display:flex;align-items:center;gap:6px;min-width:0;padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#fff;text-decoration:none;font:700 13px/1.2 Inter,sans-serif}
+.songlist .ls a span{min-width:0}
+.songlist .ls a i{flex:none;font-style:normal;color:#ffd23f;font-size:11px}
 .songbar .pl{margin-left:auto;flex:none;padding:8px 12px;border-radius:999px;background:#ffd23f;color:#2a0a3a;font:900 14px/1 Inter,sans-serif}
 @keyframes sgIn{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
 @keyframes sgSweep{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
@@ -533,6 +541,15 @@ h2.sec .chip{font-family:Barlow;letter-spacing:0;text-transform:none}
 .song.two .snd{margin-top:10px;padding:11px 14px;font-size:19px}
 .song.two .row{margin-top:10px}
 .song.two .row a,.song.two .row button{padding:13px 8px}
+/* con cuatro villancicos: cuadrícula 2×2 para que quepan todos en la pantalla sin bajar */
+.song.four .vids{display:grid;grid-template-columns:1fr 1fr;gap:10px 10px;margin-top:10px}
+.song.four .vc{min-width:0;display:flex;flex-direction:column}
+.song.four .vt{margin:0 0 5px;font-size:14px;line-height:1.05;min-height:2.1em;display:flex;align-items:flex-end;justify-content:center}
+.song.four .stage{margin:0;width:100%}
+.song.four .sub{font-size:13px}
+.song.four .vid{border-radius:14px}
+.song.four h2{font-size:clamp(32px,9.5vw,50px)}
+.song.four .in{max-width:620px}
 .song .snow{position:fixed;inset:-20px 0 0;pointer-events:none;opacity:.8;
   background-image:radial-gradient(3px 3px at 20px 30px,#fff,transparent),radial-gradient(2px 2px at 80px 120px,#fff,transparent),radial-gradient(3px 3px at 150px 60px,#fff,transparent),radial-gradient(2px 2px at 210px 170px,#fff,transparent),radial-gradient(2.5px 2.5px at 260px 20px,#fff,transparent);
   background-size:280px 200px;animation:sgSnow 9s linear infinite}
@@ -2206,6 +2223,9 @@ function showAnuncio(an, mega) {
 const SONGS = [
   { id: "x91f7KLO7IQ", url: "https://youtu.be/x91f7KLO7IQ", title: "🎺 Llegó la Navidad · Cumbia en el Portal" },
   { id: "U2xMxwmkr0w", url: "https://youtu.be/U2xMxwmkr0w", title: "🫏 Un burro en el portal" },
+  // 16/12/2026: dos villancicos más; con cuatro se ponen en cuadrícula 2×2 para que quepan todos sin bajar
+  { id: "7q-mAlvhN-E", url: "https://youtu.be/7q-mAlvhN-E", title: "🔔 Villancico 3" },
+  { id: "DFRxQ_iAtaY", url: "https://youtu.be/DFRxQ_iAtaY", title: "⭐ Villancico 4" },
 ];
 // 16/12/2026: salen a pantalla completa SIEMPRE que se abre la app, hasta Reyes (6/1/2027 incluido); después ya no salen solos.
 const SONG = { id: SONGS[0].id, url: SONGS[0].url, aperturas: Infinity, until: Date.parse("2027-01-07T00:00:00+01:00"), xmas: true };
@@ -2221,13 +2241,13 @@ function loadYT() {
 function showSong(then) {
   if (document.querySelector(".song")) return;
   const notes = Array.from({ length: 18 }, () => `<i class="nt" style="left:${(Math.random() * 96).toFixed(1)}%;--d:${(5 + Math.random() * 6).toFixed(1)}s;--w:${(-Math.random() * 9).toFixed(1)}s;--s:${(16 + Math.random() * 20).toFixed(0)}px">${(SONG.xmas ? ["🎄", "🎅", "⭐", "🔔", "🎁", "⚽", "🎶"] : ["🎵", "🎶", "⚽", "🔥", "🎤"])[Math.floor(Math.random() * (SONG.xmas ? 7 : 5))]}</i>`).join("");
-  const el = document.createElement("div"); el.className = "song quiet" + (SONG.xmas ? " xmas" : "") + (SONGS.length > 1 ? " two" : "");
+  const el = document.createElement("div"); el.className = "song quiet" + (SONG.xmas ? " xmas" : "") + (SONGS.length > 1 ? " two" : "") + (SONGS.length > 2 ? " four" : "");
   const wa = "https://wa.me/?text=" + encodeURIComponent("🎄🔔 ¡YA ESTÁN AQUÍ LOS VILLANCICOS DE LA PORRA! 🔔🎄\nSube el volumen y dale al play 👇\n" + SONGS.map((x) => x.title + " 👉 " + x.url).join("\n") + "\n🎅⚽ ¡Que suenen en la cena de Nochebuena!");
   el.innerHTML = `<div class="lz"></div>${SONG.xmas ? `<div class="snow"></div>` : ""}${notes}<button class="x" aria-label="Cerrar">✕</button><div class="in">
     <span class="tag">${SONG.xmas ? "🎄 Estreno navideño · Exclusiva 🎄" : "🔴 Estreno mundial · Exclusiva"}</span>
     <h2>${SONG.xmas ? "¡Los villancicos<br>de La Porra!" : "¡El temazo<br>de La Porra!"}</h2>
     <p class="sub">${SONG.xmas ? "Hay que ver cómo han evolucionado los peces en el río para llegar a este villancico." : "🎤 La canción oficial de la temporada. Sube el volumen a tope 🔊 y que se entere todo el barrio."}</p>
-    ${SONGS.map((x, i) => `<p class="vt">${esc(x.title)}</p><div class="stage"><div class="vid"><div id="songPl${i}"></div></div></div>`).join("")}
+    <div class="vids">${SONGS.map((x, i) => `<div class="vc"><p class="vt">${esc(x.title)}</p><div class="stage"><div class="vid"><div id="songPl${i}"></div></div></div></div>`).join("")}</div>
     <button class="snd" type="button">${SONG.xmas ? "🔔 ¡Toca aquí y que suenen las zambombas!" : "🔊 ¡Toca aquí y dale caña!"}</button>
     <div class="eq">${Array.from({ length: 13 }, (_, i) => `<i style="animation-delay:${(-(i * 0.37) % 0.9).toFixed(2)}s;animation-duration:${(0.55 + (i % 4) * 0.12).toFixed(2)}s"></i>`).join("")}</div>
     <div class="row"><a class="wa" href="${wa}" target="_blank" rel="noopener">📲 Pásala</a><button class="go" type="button">${SONG.xmas ? "🎁 ¡A la Porra!" : "⚽ ¡A la Porra!"}</button></div></div>`;
@@ -2337,8 +2357,15 @@ function hwyBanner() {
   return `<a class="hwyb" href="https://headwayco.pages.dev" target="_blank" rel="noopener"><span class="pb">Publi</span><span class="gl">🌍</span>
     <span class="tx"><small>🎮 Aprende inglés como en un videojuego</small><b>HEADWAY.CO</b><em>⏱️ 10 min al día · A1 → C1 · 🎁 Gratis</em></span><span class="cta">✈️ Probar</span></a>`;
 }
+// playlist de YouTube sin cuenta (watch_videos) con todos los villancicos, empezando por el elegido
+const songPlaylist = (i = 0) => "https://www.youtube.com/watch_videos?video_ids=" + SONGS.slice(i).concat(SONGS.slice(0, i)).map((x) => x.id).join(",");
+function songList() {
+  if (!SONG.xmas || SONGS.length < 2) return "";
+  return `<div class="songlist"><div class="sh"><span>🎧 Elige villancico</span><a href="${songPlaylist(0)}" target="_blank" rel="noopener">▶ Playlist en YouTube</a></div>
+    <div class="ls">${SONGS.map((x, i) => `<a href="${songPlaylist(i)}" target="_blank" rel="noopener"><i>▶</i><span>${esc(x.title)}</span></a>`).join("")}</div></div>`;
+}
 function songBar() {
-  return LIGA_ID === "1" && S.tab === "jornada" ? `<button class="songbar${SONG.xmas ? " xmas" : ""}" data-song type="button"><span class="ic">${SONG.xmas ? "🎄" : "🎶"}</span><span><b>${SONG.xmas ? "¡Los villancicos de La Porra!" : "El temazo de La Porra"}</b><small>${SONG.xmas ? "🎺 ¡Nuevo: Llegó la Navidad! Dale al play y sube el volumen 🔊" : "¡Estreno! Dale al play y sube el volumen 🔊"}</small></span><span class="pl">▶ Play</span></button>` : "";
+  return LIGA_ID === "1" && S.tab === "jornada" ? `<button class="songbar${SONG.xmas ? " xmas" : ""}" data-song type="button"><span class="ic">${SONG.xmas ? "🎄" : "🎶"}</span><span><b>${SONG.xmas ? "¡Los villancicos de La Porra!" : "El temazo de La Porra"}</b><small>${SONG.xmas ? `🎶 ¡${SONGS.length} villancicos! Dale al play y sube el volumen 🔊` : "¡Estreno! Dale al play y sube el volumen 🔊"}</small></span><span class="pl">▶ Play</span></button>` + songList() : "";
 }
 /* ---------- Portada cómic «Cuentas claras y tortilla sin cebolla» (solo La Porra) ----------
    Gente cumplidora: la foto (en cómic) de los tres haciendo cuentas para pagar la tortilla, con los nombres de quienes la trajeron.
