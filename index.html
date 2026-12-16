@@ -560,6 +560,10 @@ h2.sec .chip{font-family:Barlow;letter-spacing:0;text-transform:none}
 .song.four h2{font-size:clamp(32px,9.5vw,50px)}
 .song.four .in{max-width:560px}
 .song.four .eq{display:none}
+/* aviso «Toca el vídeo» cuando el móvil no deja que suene solo (no tapa el vídeo: el toque llega al reproductor) */
+.song .stage .tv{display:none;position:absolute;left:0;right:0;margin:0 auto;width:max-content;bottom:10px;z-index:3;pointer-events:none;white-space:nowrap;padding:7px 12px;border-radius:999px;
+  background:#ffd23f;color:#2a0a3a;font:900 14px/1 Inter,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.4);animation:sgBeat .55s ease-in-out infinite alternate}
+.song.quiet .stage .tv{display:block}
 .song .now{margin:10px 0 6px;font-size:16px;line-height:1.1}
 .song .now .lbl{color:#fff}
 .song.four .stage{margin:0 auto}
@@ -2323,7 +2327,7 @@ function showSong(then, start = 0, set = "xmas") {
     <h2>${X ? "¡Los villancicos<br>de La Porra!" : "¡Los temazos<br>del Petrix!"}</h2>
     <p class="sub">${X ? "Hay que ver cómo han evolucionado los peces en el río para llegar a este villancico." : "🎤 La canción oficial de la temporada. Sube el volumen a tope 🔊 y que se entere todo el barrio."}</p>
     <p class="vt now">🔊 <span id="songNow" data-st="${L[start].id}">${esc(songTitle(L[start]))}</span></p>
-    <div class="stage"><div class="vid"><div id="songPl"></div></div></div>
+    <div class="stage"><div class="vid"><div id="songPl"></div></div><div class="tv">👆 Toca el vídeo 🔊</div></div>
     ${L.length > 1 ? `<div class="picks">${L.map((x, i) => `<button class="pk${i === start ? " on" : ""}" type="button" data-i="${i}"><span class="th" style="background-image:url(https://i.ytimg.com/vi/${x.id}/mqdefault.jpg)"><b class="pb">▶</b></span><i class="sp s1">✨</i><i class="sp s2">⭐</i><i class="sp s3">✨</i><i class="sp s4">💫</i><span class="pt" data-st="${x.id}">${esc(songTitle(x))}</span></button>`).join("")}</div>` : ""}
     <div class="eq">${Array.from({ length: 13 }, (_, i) => `<i style="animation-delay:${(-(i * 0.37) % 0.9).toFixed(2)}s;animation-duration:${(0.55 + (i % 4) * 0.12).toFixed(2)}s"></i>`).join("")}</div>
     <div class="row"><a class="wa" href="${wa}" target="_blank" rel="noopener">📲 Pásala</a><button class="go" type="button">${X ? "🎁 ¡A la Porra!" : "⚽ ¡A la Porra!"}</button></div></div>`;
@@ -2366,16 +2370,17 @@ function showSong(then, start = 0, set = "xmas") {
   loadYT().then((YT) => {
     if (!YT || done) return;
     p = songYT = new YT.Player("songPl", { videoId: L[start].id, width: "100%", height: "100%",
-      playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1, controls: 1 },
+      playerVars: { autoplay: 1, mute: 0, playsinline: 1, rel: 0, modestbranding: 1, controls: 1 },
       events: {
         onReady: () => {
           if (cur !== start) { try { p.loadVideoById(L[cur].id); } catch (e) {} }
-          // primero intenta sonar con volumen; si el navegador lo bloquea, arranca en silencio y pide un toque
+          // intenta sonar con volumen
           try { p.unMute(); p.setVolume(100); p.playVideo(); } catch (e) {}
-          setTimeout(() => { try { if (p.getPlayerState() !== 1) { p.mute(); p.playVideo(); } } catch (e) {} check(); mark(); }, 900);
+          // ya no se pone en silencio: si el móvil no deja que arranque solo, se queda parado con el aviso «Toca el vídeo» y al tocarlo suena con audio
+          setTimeout(() => { try { if (p.isMuted()) { p.unMute(); p.setVolume(100); } } catch (e) {} check(); mark(); }, 900);
         },
         onStateChange: (ev) => {
-          if (ev && ev.data === 1) { try { const d = p.getVideoData && p.getVideoData(); if (d && d.title && (!d.video_id || d.video_id === L[cur].id)) setSongTitle(L[cur].id, d.title); } catch (e) {} }
+          if (ev && ev.data === 1) { try { if (p.isMuted()) { p.unMute(); p.setVolume(100); } } catch (e) {} try { const d = p.getVideoData && p.getVideoData(); if (d && d.title && (!d.video_id || d.video_id === L[cur].id)) setSongTitle(L[cur].id, d.title); } catch (e) {} }
           // al acabar uno, suena el siguiente (como una playlist)
           if (ev && ev.data === 0) { cur = (cur + 1) % L.length; try { p.loadVideoById(L[cur].id); } catch (e) {} }
           check(); mark();
