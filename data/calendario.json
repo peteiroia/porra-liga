@@ -1,7 +1,7 @@
 {
- "version": "2026-12-15.1",
+ "version": "2026-12-17.1",
  "season": "2026-27",
- "note": "Horas oficiales hasta la jornada 18. tbc=true: hora por confirmar (fecha aproximada del fin de semana).",
+ "note": "Horas oficiales hasta la jornada 19. tbc=true: hora por confirmar (fecha aproximada del fin de semana).",
  "jornadas": [
   {
    "num": 11,
@@ -295,26 +295,26 @@
     {
      "home": "Real Madrid",
      "away": "Levante",
-     "kickoff": "2027-01-10T21:00:00+01:00",
-     "tbc": true
+     "kickoff": "2027-01-09T21:00:00+01:00",
+     "tbc": false
     },
     {
      "home": "Osasuna",
      "away": "FC Barcelona",
      "kickoff": "2027-01-10T21:00:00+01:00",
-     "tbc": true
+     "tbc": false
     },
     {
      "home": "Deportivo",
      "away": "Rayo Vallecano",
-     "kickoff": "2027-01-10T21:00:00+01:00",
-     "tbc": true
+     "kickoff": "2027-01-09T16:15:00+01:00",
+     "tbc": false
     },
     {
      "home": "Sevilla",
      "away": "Celta",
-     "kickoff": "2027-01-10T21:00:00+01:00",
-     "tbc": true
+     "kickoff": "2027-01-11T21:00:00+01:00",
+     "tbc": false
     }
    ]
   },
