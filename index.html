@@ -515,11 +515,15 @@ h2.sec .chip{font-family:Barlow;letter-spacing:0;text-transform:none}
 .songcols{display:grid;grid-template-columns:1fr;gap:8px;margin:0 0 12px}
 .songcols.two{grid-template-columns:1fr 1fr}
 .songcols .songlist{margin:0;min-width:0}
-.songcols.two .songlist{padding:8px}
-.songcols.two .sh{flex-direction:column;align-items:stretch;gap:6px;margin:0 0 8px;font-size:14px;text-align:center}
-.songcols.two .sh a{text-align:center;padding:6px 6px;font-size:11px}
-.songcols.two .ls button{padding:8px 7px;gap:5px;font-size:12.5px;line-height:1.15}
-.songcols.two .ls button b{font-size:12px}
+/* 18/12/2026: lista más pequeña (que no ocupe tanto): botones más bajos, letra más pequeña y títulos en 2 líneas como mucho */
+.songcols.two .songlist{padding:6px;border-radius:12px}
+.songcols.two .sh{flex-direction:column;align-items:stretch;gap:4px;margin:0 0 5px;font-size:12.5px;text-align:center}
+.songcols.two .sh a{text-align:center;padding:4px 6px;font-size:10px}
+.songcols.two .ls{gap:4px}
+.songcols.two .ls button{padding:4px 6px;gap:4px;border-radius:9px;font-size:11px;line-height:1.12}
+.songcols.two .ls button span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.songcols.two .ls button i{font-size:9px}
+.songcols.two .ls button b{font-size:10px}
 .songlist{margin:0 0 12px;padding:10px;border-radius:16px;border:1px solid rgba(255,210,63,.45);background:linear-gradient(160deg,rgba(230,57,70,.22),rgba(11,61,42,.4))}
 .songlist .sh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 8px;color:#ffe27a;font:900 15px/1.1 "Barlow Condensed",sans-serif;letter-spacing:.04em;text-transform:uppercase}
 .songlist .sh a{flex:none;padding:6px 10px;border-radius:999px;background:#ff0033;color:#fff;text-decoration:none;font:800 12px/1 Inter,sans-serif;letter-spacing:0;text-transform:none}
@@ -581,6 +585,13 @@ h2.sec .chip{font-family:Barlow;letter-spacing:0;text-transform:none}
 .song .pk.on .pb{background:#2ecc71;color:#fff;text-indent:0;animation:sgBeat .5s ease-in-out infinite alternate}
 .song .pk.on .pt{color:#fff}
 .song .pk:active{transform:scale(.97)}
+/* 18/12/2026: con más de 4 canciones, botones en 3 columnas y más pequeños para que no ocupe tanto */
+.song.many .picks{grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}
+.song.many .pk{padding:4px 4px 6px;gap:4px;border-radius:14px}
+.song.many .pk .th{border-radius:10px}
+.song.many .pk .pb{width:34px;height:34px;margin:-17px 0 0 -17px;font:900 15px/34px Inter,sans-serif}
+.song.many .pk .pt{font-size:12px;min-height:2.1em}
+.song.many .pk .sp{font-size:13px}
 @keyframes sgTw{from{transform:scale(.6) rotate(-15deg);opacity:.35}to{transform:scale(1.25) rotate(15deg);opacity:1}}
 .song .snow{position:fixed;inset:-20px 0 0;pointer-events:none;opacity:.8;
   background-image:radial-gradient(3px 3px at 20px 30px,#fff,transparent),radial-gradient(2px 2px at 80px 120px,#fff,transparent),radial-gradient(3px 3px at 150px 60px,#fff,transparent),radial-gradient(2px 2px at 210px 170px,#fff,transparent),radial-gradient(2.5px 2.5px at 260px 20px,#fff,transparent);
@@ -2259,6 +2270,8 @@ const SONGS = [
   // sin título fijo: la app saca el título real de YouTube y lo guarda en el móvil (ver songTitle)
   { id: "7q-mAlvhN-E", url: "https://youtu.be/7q-mAlvhN-E" },
   { id: "DFRxQ_iAtaY", url: "https://youtu.be/DFRxQ_iAtaY" },
+  // 18/12/2026: un villancico más (título de YouTube)
+  { id: "CPe4jvJ-Org", url: "https://youtu.be/CPe4jvJ-Org" },
 ];
 // 16/12/2026: las canciones del Petrix (las que han sonado antes en La Porra), en su propia lista y pantalla.
 // Sin título fijo salvo «Perreo por la paz»: la app saca el título real de YouTube y lo guarda en el móvil.
@@ -2320,7 +2333,7 @@ function showSong(then, start = 0, set = "xmas") {
   if (document.querySelector(".song")) return;
   loadSongTitles();
   const notes = Array.from({ length: 18 }, () => `<i class="nt" style="left:${(Math.random() * 96).toFixed(1)}%;--d:${(5 + Math.random() * 6).toFixed(1)}s;--w:${(-Math.random() * 9).toFixed(1)}s;--s:${(16 + Math.random() * 20).toFixed(0)}px">${(X ? ["🎄", "🎅", "⭐", "🔔", "🎁", "⚽", "🎶"] : ["🎵", "🎶", "⚽", "🔥", "🎤"])[Math.floor(Math.random() * (X ? 7 : 5))]}</i>`).join("");
-  const el = document.createElement("div"); el.className = "song quiet" + (X ? " xmas" : "") + (L.length > 1 ? " two" : "") + (L.length > 2 ? " four" : "");
+  const el = document.createElement("div"); el.className = "song quiet" + (X ? " xmas" : "") + (L.length > 1 ? " two" : "") + (L.length > 2 ? " four" : "") + (L.length > 4 ? " many" : "");
   const wa = "https://wa.me/?text=" + encodeURIComponent((X ? "🎄🔔 ¡YA ESTÁN AQUÍ LOS VILLANCICOS DE LA PORRA! 🔔🎄\nSube el volumen y dale al play 👇\n" : "🎤🔥 ¡LOS TEMAZOS DEL PETRIX! 🔥🎤\nSube el volumen y dale al play 👇\n") + L.map((x) => songTitle(x) + " 👉 " + x.url).join("\n") + (X ? "\n🎅⚽ ¡Que suenen en la cena de Nochebuena!" : "\n⚽ ¡Que suene en La Porra!"));
   el.innerHTML = `<div class="lz"></div>${X ? `<div class="snow"></div>` : ""}${notes}<button class="x" aria-label="Cerrar">✕</button><div class="in">
     <span class="tag">${X ? "🎄 Estreno navideño · Exclusiva 🎄" : "🎤 Canciones del Petrix 🎤"}</span>
