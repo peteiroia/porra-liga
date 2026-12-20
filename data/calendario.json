@@ -1,5 +1,5 @@
 {
- "version": "2026-12-17.1",
+ "version": "2026-12-20.1",
  "season": "2026-27",
  "note": "Horas oficiales hasta la jornada 19. tbc=true: hora por confirmar (fecha aproximada del fin de semana).",
  "jornadas": [
@@ -250,7 +250,11 @@
      "home": "FC Barcelona",
      "away": "Real Sociedad",
      "kickoff": "2026-12-19T21:00:00+01:00",
-     "tbc": false
+     "tbc": false,
+     "result": {
+      "h": 3,
+      "a": 0
+     }
     },
     {
      "home": "Celta",
