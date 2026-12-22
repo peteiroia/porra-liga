@@ -562,6 +562,22 @@ async function seedCopa1612() {
   const keys = (await redis(["SMEMBERS", P() + "users"])) || [];
   for (const k of keys) await sendPush(k, { title, body: text, tag: "anuncio-" + an.id, url: "./" }).catch(() => 0);
 }
+// Jornada extra: Copa del Rey, octavos de final (6 y 7 de enero de 2027), en los dos grupos (una sola vez)
+// Solo Barça, Real Madrid y Deportivo. Horarios publicados el 21/12/2026 (partido único).
+async function seedCopa0701() {
+  if (await redis(["GET", P() + "mig:copa0701"])) return;
+  const ok = await redis(["SET", P() + "mig:copa0701", String(Date.now()), "NX"]);
+  if (!ok) return;
+  const js = await getJSON(P() + "jornadas", []);
+  if (js.some((j) => j.extra && /copa/i.test(j.title || "") && j.matches.some((m) => /sporting/i.test(m.home)))) return;
+  const mk = (home, away, ko) => ({ id: crypto.randomBytes(5).toString("hex"), home, away, kickoff: new Date(ko).toISOString(), manual: true });
+  js.push({ id: crypto.randomBytes(5).toString("hex"), num: 1000 + js.filter((x) => x.extra).length + 1, extra: true, title: "Copa del Rey · Octavos", matches: [
+    mk("Athletic Club", "Deportivo", "2027-01-06T18:45:00+01:00"),
+    mk("CE Europa", "Real Madrid", "2027-01-06T21:00:00+01:00"),
+    mk("Sporting de Gijón", "FC Barcelona", "2027-01-07T21:00:00+01:00"),
+  ] });
+  await setJSON(P() + "jornadas", js);
+}
 // El rival del Celta del 2/12 se llama «Arosa SC», no «Arousa» (en los dos grupos; se pasa también su escudo, una sola vez)
 async function renombrarArosa() {
   if (await redis(["GET", P() + "mig:arosa"])) return;
@@ -591,6 +607,7 @@ async function loadAll() {
   await escudoPeteiro();
   await seedCopa1612();
   await renombrarArosa();
+  await seedCopa0701();
   if (LIGA().desde) { // grupo que empieza más tarde: fuera las jornadas de Liga anteriores
     const js = await getJSON(P() + "jornadas", []);
     const f = js.filter((j) => j.extra || j.num >= LIGA().desde);
