@@ -600,6 +600,12 @@ h2.sec .chip{font-family:Barlow;letter-spacing:0;text-transform:none}
 @keyframes sgSnow{from{background-position:0 0}to{background-position:40px 400px}}
 @keyframes sgXmas{from{box-shadow:0 0 0 3px rgba(255,210,63,.9),0 0 30px rgba(230,57,70,.6),0 18px 40px rgba(0,0,0,.55)}to{box-shadow:0 0 0 3px rgba(46,204,113,.9),0 0 50px rgba(46,204,113,.55),0 18px 40px rgba(0,0,0,.55)}}
 @media (prefers-reduced-motion:reduce){.song *,.songbar *{animation:none!important}}
+/* ---------- La ruleta de villancicos (sustituye a la pantalla de los villancicos al abrir la app, solo La Porra) ---------- */
+.rul{position:fixed;inset:0;z-index:9800;background:#1d1438;animation:sgIn .45s ease}
+.rul iframe{position:absolute;left:0;right:0;top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px);width:100%;height:calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));border:0;display:block;background:#1d1438}
+.rul .x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;
+  background:rgba(22,13,43,.8);color:#f6ead2;font-size:20px;line-height:44px;box-shadow:0 0 0 1px rgba(246,234,210,.35)}
+.rul.vid .x{display:none}
 /* ---------- Última jornada del mes: ¿quién trae la tortilla? (solo La Porra, al abrir la app) ---------- */
 .ult{position:fixed;inset:0;z-index:9850;height:100vh;height:100dvh;overflow:hidden;color:#fff;font-family:Inter,system-ui,sans-serif;text-align:center;
   background:radial-gradient(ellipse at 50% 0%,#ff3b30 0%,#c2185b 30%,#3a0a2a 66%,#0a0205 100%);animation:sgIn .45s ease;
@@ -2405,6 +2411,21 @@ function showSong(then, start = 0, set = "xmas") {
   el.querySelector(".x").onclick = close;
   el.querySelector(".go").onclick = close;
 }
+// 23/12/2026: la ruleta de villancicos sustituye a la pantalla de los villancicos que salía al abrir la app.
+// Se tira la ruleta, toca un villancico y sale su vídeo. Está en ruleta/ (vídeos en media/ruleta/).
+function showRuleta(then) {
+  if (document.querySelector(".rul")) return;
+  const el = document.createElement("div"); el.className = "rul";
+  el.innerHTML = `<iframe src="ruleta/index.html" title="La ruleta de villancicos" allow="autoplay; fullscreen"></iframe><button class="x" type="button" aria-label="Cerrar la ruleta e ir a La Porra">✕</button>`;
+  document.body.appendChild(el);
+  // mientras sale el vídeo, la ruleta tiene su propia ✕: la de la app se esconde para que no haya dos
+  const fr = el.querySelector("iframe");
+  const tm = setInterval(() => { if (!el.isConnected) return clearInterval(tm); let o = false; try { const d = fr.contentDocument.getElementById("dlg"); o = !!(d && d.open); } catch (e) {} el.classList.toggle("vid", o); }, 250);
+  const close = () => { clearInterval(tm); el.style.transition = "opacity .25s"; el.style.opacity = "0";
+    setTimeout(() => { el.remove(); if (then) then(); else if (S.data && S.data.me && S.data.me.profileDone) checkDuels(); }, 260); };
+  el.querySelector(".x").onclick = close;
+}
+document.addEventListener("click", (e) => { if (e.target.closest("[data-ruleta]")) showRuleta(); });
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-song]"); if (b) showSong(null, +b.dataset.song || 0, b.dataset.set || "xmas"); });
 /* ---------- Última jornada del mes de la tortilla: aviso a pantalla completa al abrir la app (solo La Porra) ----------
    Sale cada vez que se abre la app hasta el corte del mes (martes 1/12/2026 a las 23:59), con «Perreo por la paz» sonando de fondo. */
@@ -2481,7 +2502,7 @@ function songList() {
 function songBar() {
   if (LIGA_ID !== "1" || S.tab !== "jornada") return "";
   // la barra de los villancicos sigue arriba hasta que se quitan (8/1/2027)
-  const bar = SONG.xmas && serverNow() < XMAS_LIST_UNTIL ? `<button class="songbar xmas" data-song type="button"><span class="ic">🎄</span><span><b>¡Los villancicos de La Porra!</b><small>🎶 ¡${SONGS.length} villancicos! Dale al play y sube el volumen 🔊</small></span><span class="pl">▶ Play</span></button>` : "";
+  const bar = SONG.xmas && serverNow() < XMAS_LIST_UNTIL ? `<button class="songbar xmas" data-ruleta type="button"><span class="ic">🎡</span><span><b>¡La ruleta de villancicos!</b><small>🎶 Tira la ruleta y mira cuál te toca 🔊</small></span><span class="pl">▶ Tirar</span></button>` : "";
   return bar + songList();
 }
 /* ---------- Portada cómic «Cuentas claras y tortilla sin cebolla» (solo La Porra) ----------
@@ -2525,12 +2546,12 @@ function showCondenados() {
 }
 function checkDuels() {
   // mientras suena el temazo a pantalla completa, el resto de pantallas esperan a que se cierre
-  if (document.querySelector(".song")) return;
+  if (document.querySelector(".song,.rul")) return;
   if (!S.data || !S.data.me || document.querySelector(".portada")) return;
   // nuevo temazo: a pantalla completa nada más abrir la app, las SONG.aperturas primeras veces (solo La Porra)
   if (LIGA_ID === "1" && !S.songShown && S.data.me.profileDone && !document.querySelector(".duel,.heist,.champ,.final,.sheet-bg,.tort-show,.call,.cnd")) {
     S.songShown = true; let n = 0; try { n = Number(ls.get("porra_song_" + SONG.id) || 0); } catch (e) {}
-    if (n < SONG.aperturas && (!SONG.until || serverNow() < SONG.until)) { ls.set("porra_song_" + SONG.id, String(n + 1)); showSong(); return; }
+    if (n < SONG.aperturas && (!SONG.until || serverNow() < SONG.until)) { ls.set("porra_song_" + SONG.id, String(n + 1)); showRuleta(); return; }
   }
   // portada cómic «Cuentas claras y tortilla sin cebolla»: cada vez que se abre la app hasta COND.until (solo La Porra)
   if (LIGA_ID === "1" && !S.condShown && S.data.me.profileDone && serverNow() < COND.until && !document.querySelector(".duel,.heist,.champ,.final,.sheet-bg,.tort-show,.call")) { S.condShown = true; if (showCondenados()) return; }
