@@ -25,6 +25,11 @@ const P = () => LIGA().prefix;
 const SESSION_TTL = 60 * 60 * 24 * 365 * 10; // la sesión no caduca (se renueva con cada uso)
 const CLOSE_BEFORE = 60 * 1000;             // se cierra 1 minuto antes del inicio
 const OPEN_BEFORE = 7 * 24 * 3600 * 1000;   // se abre como máximo 7 días antes
+// Apertura anticipada de jornadas de Liga (número de jornada → desde cuándo se puede pronosticar), aunque falten más de 7 días.
+// 23/12/2026: la jornada 18 (2-4/1/2027) se abre ya, por las fiestas.
+const ABRE_ANTES = { 18: Date.parse("2026-12-23T00:00:00+01:00") };
+const opensAtOf = (j, m) => { const ko = m.kickoff ? Date.parse(m.kickoff) : NaN; if (!ko) return null;
+  const a = !j.extra && ABRE_ANTES[j.num]; return a ? Math.min(ko - OPEN_BEFORE, a) : ko - OPEN_BEFORE; };
 const REMIND_BEFORE = 60 * 60 * 1000;       // aviso si falta 1 hora y no has pronosticado
 
 let redisImpl = async function redis(cmd) {
@@ -156,7 +161,7 @@ function matchStatus(j, m, now, curId) {
   if (m.tbc) return "tbc"; // hora por confirmar: no se abre hasta saber la hora
   if (!m.kickoff) return "soon";
   if (j.extra) return "open"; // las jornadas extra se pueden pronosticar desde que se crean
-  if (Date.parse(m.kickoff) - OPEN_BEFORE > now) return "soon";
+  if (opensAtOf(j, m) > now) return "soon";
   return "open";
 }
 function goals(v) {
@@ -824,7 +829,7 @@ function buildState(me, data) {
         live: !m.result && !m.cancelled && data.live && data.live[m.id] ? data.live[m.id] : null,
         cancelled: !!m.cancelled, movedFrom: m.movedFrom || null,
         locked, started, status: matchStatus(j, m, now, curId),
-        opensAt: ko && ko - OPEN_BEFORE, closesAt: ko && ko - CLOSE_BEFORE,
+        opensAt: ko && opensAtOf(j, m), closesAt: ko && ko - CLOSE_BEFORE,
         mine: myP, myScore: mySc, golden: goldenOf(m), others,
         count: users.filter((u) => (preds[u.key] || {})[m.id]).length,
       };
