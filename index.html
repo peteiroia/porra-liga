@@ -1444,7 +1444,7 @@ function matchCard(j, m, drafts) {
   if (st === "open") {
     const on = drafts[m.id] ? !!drafts[m.id].x2 : !!(m.mine && m.mine.x2);
     foot = `<div class="mfoot">${m.mine ? `<span class="muted" data-saved="${m.id}">✅ Guardado: <b style="color:#fff">${m.mine.h}-${m.mine.a}</b>${m.mine.x2 ? " ⚡" : ""}</span>` : `<span class="muted" data-saved="${m.id}">Sin pronóstico todavía</span>`}<span class="lockmsg">👀 ${m.count} de ${S.data.users.length}</span></div>
-      ${m.golden ? "" : `<button type="button" class="x2btn ${on ? "on" : ""}" data-x2="${m.id}">⚡ ${on ? "Comodín x2 activado" : "Usar comodín x2"}</button>`}`;
+      ${m.golden && !m.x2ok ? "" : `<button type="button" class="x2btn ${on ? "on" : ""}" data-x2="${m.id}">⚡ ${on ? "Comodín x2 activado" : "Usar comodín x2"}</button>`}`;
   }
   else if (st === "cancelled") foot = `<div class="mfoot"><span class="lockmsg">🚫 Partido aplazado: queda <b>anulado</b> y no cuenta para la porra${m.mine && m.mine.x2 ? ". Te devolvemos el comodín ⚡" : ""}.</span></div>`;
   else if (st === "soon" || st === "next" || st === "tbc") foot = `<div class="mfoot"><span class="lockmsg">${st === "soon" ? "Se podrá pronosticar 7 días antes del partido" : st === "tbc" ? "Se abrirá cuando LaLiga confirme la hora" : "Solo se puede pronosticar la jornada siguiente"}</span></div>`;
@@ -1466,7 +1466,7 @@ function matchCard(j, m, drafts) {
 
   return `<div class="card match ${st === "cancelled" ? "anulado" : ""}"><div class="stripe">${stripe}</div>
     ${m.movedFrom ? `<div class="moved">📅 Partido de la jornada ${m.movedFrom}, movido a esta por su nueva fecha</div>` : ""}
-    ${m.golden ? `<div class="golden">⭐ ${m.golden} · partido de oro: vale el doble</div>` : ""}
+    ${m.golden ? `<div class="golden">⭐ ${m.golden} · partido de oro: vale el doble${m.x2ok ? " · con comodín, x4 ⚡" : ""}</div>` : ""}
     <div class="mhead"><span class="when">${!m.kickoff ? "Fecha por confirmar" : m.tbc ? "Hacia el " + new Date(m.kickoff).toLocaleDateString("es-ES", { day: "numeric", month: "long" }) : fmtWhen(m.kickoff)}</span>${chip}</div>
     <div class="mbody">
       <div class="team ${homeC ? "fav" : ""}">${crest(m.home)}<span class="tn">${esc(m.home)}</span></div>
@@ -1718,13 +1718,13 @@ function normasView() {
   <div class="card"><ol class="rules" style="padding-left:20px;margin:0">
     <li>Cada jornada pronosticas el <b>resultado exacto</b> de los partidos del <b>Real Madrid, Barça, Depor y Celta</b>.</li>
     <li><b>3 puntos</b> si aciertas el resultado exacto 🎯. <b>1 punto</b> si aciertas el signo (1, X o 2). <b>0 puntos</b> si fallas el signo.</li>
-    <li>Cada partido se abre <b>7 días antes</b> y se cierra <b>1 minuto antes</b> de la hora de inicio. Puedes cambiar tu pronóstico las veces que quieras hasta entonces.</li>
+    <li>Cada partido se abre <b>7 días antes</b> (el administrador puede abrir una jornada antes, por ejemplo en fiestas) y se cierra <b>1 minuto antes</b> de la hora de inicio. Puedes cambiar tu pronóstico las veces que quieras hasta entonces.</li>
     <li>Solo se puede rellenar <b>la jornada siguiente</b>, nunca varias por adelantado.</li>
     <li>Los pronósticos del resto son <b>secretos</b> hasta que empieza el partido. Desde el pitido inicial se ven los de todos.</li>
     <li>Si activas los avisos, te llega una <b>notificación 1 hora antes</b> de cualquier partido que te falte por pronosticar.</li>
     <li>⚡ <b>Comodín x2</b>: empiezas con <b>${(S.data && S.data.liga && S.data.liga.comodines) || 3} comodines</b> para toda la temporada, y solo puedes usar <b>uno por jornada</b>. Actívalo en el partido que quieras antes de que cierre y ese partido te cuenta doble: se guarda al momento, sin pulsar «Guardar». Puedes moverlo a otro partido mientras siga abierto. Nadie sabe dónde lo has puesto, pero si aciertas con él, en la clasificación saldrá un <b>balón dorado</b>.</li>
     <li>🆘 <b>Comodín de consolación</b>: el <b>último</b> de cada jornada (entre los que han jugado) gana <b>un comodín x2 extra</b>. Si hay empate en la última plaza, se lo llevan todos los empatados.</li>
-    <li>⭐ <b>Partidos de oro</b>: el <b>Clásico</b> (Madrid–Barça) y el <b>derbi gallego</b> (Depor–Celta) valen el doble para todos. En estos partidos <b>no se puede usar el comodín</b>.</li>
+    <li>⭐ <b>Partidos de oro</b>: el <b>Clásico</b> (Madrid–Barça) y el <b>derbi gallego</b> (Depor–Celta) valen el doble para todos. En el <b>derbi gallego</b> sí se puede usar el comodín y se multiplica: <b>x4</b> (<b>12 puntos</b> el exacto y <b>4</b> el signo). En el <b>Clásico</b> no se puede usar el comodín.</li>
     ${S.data && S.data.liga && S.data.liga.unico === false ? "" : `<li>🦄 <b>Acierto único</b>: si eres el <b>único</b> que acierta el resultado exacto de un partido, sumas <b>1 punto extra</b>.</li>`}
     <li>🎉 <b>Pleno de signos</b>: si aciertas el 1X2 de <b>todos</b> los partidos de la jornada, <b>+1</b> extra.</li>
     <li>🏆 <b>Pleno de resultados</b>: si clavas el resultado exacto de <b>todos</b> los partidos de la jornada, <b>+3</b> extra (en lugar del +1).</li>

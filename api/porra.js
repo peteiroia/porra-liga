@@ -126,16 +126,20 @@ function goldenOf(m) {
   if (pair === "celta-depor") return "Derbi gallego";
   return null;
 }
+// 23/12/2026: en el derbi gallego SÍ se puede usar el comodín, y se suma al doble del partido de oro (x4).
+// En el Clásico sigue sin poder usarse.
+const comodinOk = (m) => !goldenOf(m) || goldenOf(m) === "Derbi gallego";
 // Puntos finales de un pronóstico:
-//   base (3 exacto · 1 signo · 0) × 2 si es partido de oro o si usó comodín (no se acumulan)
+//   base (3 exacto · 1 signo · 0) × 2 si es partido de oro × 2 si usó comodín (en el derbi gallego se acumulan: x4)
 //   + 1 extra si fue el ÚNICO en acertar el resultado exacto de ese partido
 function scoreFor(p, m, exactCount, extra) {
   if (!p || !m.result) return null;
   const base = points(p, m.result);
-  const mult = goldenOf(m) ? 2 : p.x2 ? 2 : 1; // el comodín no se suma en partidos de oro
+  const gm = goldenOf(m) ? 2 : 1, cm = p.x2 && comodinOk(m) ? 2 : 1;
+  const mult = gm * cm;
   const unique = LIGA().unico && !extra && base === 3 && exactCount === 1 ? 1 : 0;
-  // puntos que ha dado el comodín (solo si acertó algo; en partidos de oro no hay comodín)
-  const comodin = p.x2 && !goldenOf(m) ? base : 0;
+  // puntos que ha dado el comodín (solo si acertó algo): lo que suma de más sobre el partido sin comodín
+  const comodin = cm === 2 ? base * gm : 0;
   return { base, pts: base * mult + unique, mult, unique: !!unique, comodin };
 }
 const exactCountOf = (m, users, preds) =>
@@ -830,7 +834,7 @@ function buildState(me, data) {
         cancelled: !!m.cancelled, movedFrom: m.movedFrom || null,
         locked, started, status: matchStatus(j, m, now, curId),
         opensAt: ko && opensAtOf(j, m), closesAt: ko && ko - CLOSE_BEFORE,
-        mine: myP, myScore: mySc, golden: goldenOf(m), others,
+        mine: myP, myScore: mySc, golden: goldenOf(m), x2ok: comodinOk(m), others,
         count: users.filter((u) => (preds[u.key] || {})[m.id]).length,
       };
     }),
@@ -1159,7 +1163,7 @@ async function handle(body) {
       const p = body.picks && body.picks[m.id];
       if (!p || p.h === "" || p.a === "" || p.h == null || p.a == null) continue;
       if (matchStatus(j, m, now, curId) !== "open") { skipped++; continue; }
-      if (p.x2 && goldenOf(m)) bad(`No puedes usar el comodín en el ${goldenOf(m)}: ya vale doble`);
+      if (p.x2 && !comodinOk(m)) bad(`No puedes usar el comodín en el ${goldenOf(m)}: ya vale doble`);
       mine[m.id] = { h: goals(p.h), a: goals(p.a), at: now, ...(p.x2 ? { x2: true } : {}) };
       saved++;
     }
