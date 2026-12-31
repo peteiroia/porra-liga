@@ -606,6 +606,44 @@ h2.sec .chip{font-family:Barlow;letter-spacing:0;text-transform:none}
 .rul .x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;
   background:rgba(22,13,43,.8);color:#f6ead2;font-size:20px;line-height:44px;box-shadow:0 0 0 1px rgba(246,234,210,.35)}
 .rul.vid .x{display:none}
+/* ---------- 🥂 ¡Feliz 2027! «Run in the Rain» (al abrir la app desde el 1/1/2027 a las 0:01, solo La Porra) ---------- */
+.ny{position:fixed;inset:0;z-index:9820;height:100vh;height:100dvh;overflow:hidden;color:#fff;font-family:Barlow,Inter,system-ui,sans-serif;text-align:center;
+  background:radial-gradient(ellipse at 50% 120%,#3a1d6e 0%,#160b38 40%,#05040f 80%);animation:sgIn .45s ease;
+  display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px calc(env(safe-area-inset-bottom,0px) + 12px)}
+.ny .rain{position:absolute;inset:-20% 0 0;pointer-events:none;opacity:.35;transform:rotate(12deg) scale(1.3);
+  background-image:repeating-linear-gradient(180deg,rgba(159,243,255,.0) 0 40px,rgba(159,243,255,.7) 40px 58px,rgba(159,243,255,0) 58px 120px);
+  background-size:3px 120px;-webkit-mask:repeating-linear-gradient(90deg,#000 0 2px,transparent 2px 23px);mask:repeating-linear-gradient(90deg,#000 0 2px,transparent 2px 23px);animation:nyRain .55s linear infinite}
+.ny .fw{position:absolute;width:6px;height:6px;border-radius:50%;pointer-events:none;left:var(--x);top:var(--y);animation:nyFw var(--d,2.2s) ease-out infinite;animation-delay:var(--w,0s);
+  box-shadow:0 -60px 0 var(--c),42px -42px 0 var(--c),60px 0 0 var(--c),42px 42px 0 var(--c),0 60px 0 var(--c),-42px 42px 0 var(--c),-60px 0 0 var(--c),-42px -42px 0 var(--c),
+    0 -32px 0 #fff,23px -23px 0 #fff,32px 0 0 #fff,23px 23px 0 #fff,0 32px 0 #fff,-23px 23px 0 #fff,-32px 0 0 #fff,-23px -23px 0 #fff}
+.ny .x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;z-index:5;width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;background:rgba(0,0,0,.4);color:#fff;font-size:20px;line-height:44px;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.ny .in{position:relative;z-index:2;width:100%;max-width:440px;display:flex;flex-direction:column;align-items:center;gap:clamp(5px,1.3vh,11px)}
+.ny .tag{display:inline-block;padding:6px 14px;border-radius:999px;background:#ff2d55;color:#fff;font:800 clamp(13px,2vh,16px)/1.1 Barlow,sans-serif;letter-spacing:.12em;text-transform:uppercase;box-shadow:0 0 24px rgba(255,45,85,.8);animation:blink .9s infinite}
+.ny .fel{margin:0;font:800 clamp(30px,min(9vw,5.4vh),44px)/.9 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#fff;text-shadow:0 0 18px rgba(255,210,63,.8)}
+.ny .yr{margin:0;font:800 clamp(84px,min(30vw,15vh),150px)/.82 "Barlow Condensed",sans-serif;letter-spacing:.02em;
+  background:linear-gradient(180deg,#fffbe0 0%,#ffe27a 35%,#ffb703 62%,#ff7b00 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 5px 0 rgba(0,0,0,.5)) drop-shadow(0 0 30px rgba(255,183,3,.75));animation:nyPop .9s cubic-bezier(.2,1.6,.4,1) both,sgBeat .6s ease-in-out .9s infinite alternate}
+.ny .ttl span{font-size:.72em;-webkit-text-fill-color:initial;color:#fff}
+.ny .ttl{margin:0;white-space:nowrap;font:800 clamp(22px,min(7.2vw,4.4vh),38px)/.95 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.03em;
+  background:linear-gradient(90deg,#9ff3ff,#ffffff,#ff9bd2,#9ff3ff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nyShine 3s linear infinite;filter:drop-shadow(0 0 14px rgba(159,243,255,.6))}
+.ny .vid{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000 url(https://i.ytimg.com/vi/iVEg0DwZfUQ/hqdefault.jpg) center/cover;box-shadow:0 0 0 3px #ffd23f,0 0 34px rgba(255,210,63,.55),0 14px 30px rgba(0,0,0,.6);animation:nyGlow 1.6s ease-in-out infinite alternate}
+.ny .vid>div,.ny .vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ny .msg{margin:0;font:700 clamp(16px,2.5vh,20px)/1.3 Barlow,sans-serif;color:#fff}.ny .msg b{color:#ffe27a}
+.ny .snd{display:none;width:100%;padding:10px;border:0;border-radius:14px;cursor:pointer;color:#160b38;font:800 18px/1 "Barlow Condensed",sans-serif;letter-spacing:.05em;text-transform:uppercase;background:linear-gradient(180deg,#fff27a,#ffd23f);animation:sgPulse 1.2s infinite}
+.ny.quiet .snd{display:block}
+.ny .go{width:100%;padding:clamp(13px,2.2vh,17px) 8px;border-radius:16px;border:0;cursor:pointer;font:800 clamp(20px,3.1vh,24px)/1 "Barlow Condensed",sans-serif;letter-spacing:.05em;text-transform:uppercase;
+  background:linear-gradient(180deg,#fff27a,#ffd23f 55%,#ffb703);color:#160b38;box-shadow:0 6px 0 #b07800,0 0 28px rgba(255,210,63,.5)}
+.ny .row{display:flex;gap:8px;width:100%}
+.ny .row a{flex:1;padding:11px 8px;border-radius:14px;font:700 15px/1.1 Barlow,sans-serif;text-decoration:none;text-align:center}
+.ny .yt{background:#ff0033;color:#fff}.ny .wa{background:#25d366;color:#04230f}
+.ny .cf{position:absolute;top:30%;left:50%;z-index:4;pointer-events:none;font-size:var(--s,22px);animation:rgBoom var(--d,1.6s) cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes nyRain{from{background-position:0 0}to{background-position:0 120px}}
+@keyframes nyFw{0%{transform:scale(.05);opacity:1}70%{opacity:1}100%{transform:scale(1.25);opacity:0}}
+@keyframes nyPop{from{transform:scale(.2) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes nyShine{to{background-position:300% 0}}
+@keyframes nyGlow{from{box-shadow:0 0 0 3px #ffd23f,0 0 24px rgba(255,210,63,.45),0 14px 30px rgba(0,0,0,.6)}to{box-shadow:0 0 0 3px #ff2d55,0 0 44px rgba(255,45,85,.65),0 14px 30px rgba(0,0,0,.6)}}
+.songbar.ny2{border-color:rgba(255,210,63,.85);background:linear-gradient(110deg,rgba(255,45,85,.45),rgba(58,29,110,.7),rgba(255,183,3,.35));box-shadow:0 0 22px rgba(255,183,3,.4)}
+@media (prefers-reduced-motion:reduce){.ny *{animation:none!important}}
 /* ---------- 🎁 Regalo de la liga: ZARPALIA (sustituye a la ruleta de villancicos al abrir la app, solo La Porra) ---------- */
 .rgl{position:fixed;inset:0;z-index:9800;height:100vh;height:100dvh;overflow:hidden;color:#fff;font-family:Barlow,Inter,system-ui,sans-serif;text-align:center;
   background:radial-gradient(ellipse at 50% 38%,#3b2a8f 0%,#1d1458 38%,#0b0a2a 72%,#04040f 100%);animation:sgIn .45s ease;
@@ -2339,6 +2377,8 @@ const SONGS = [
 // 16/12/2026: las canciones del Petrix (las que han sonado antes en La Porra), en su propia lista y pantalla.
 // Sin título fijo salvo «Perreo por la paz»: la app saca el título real de YouTube y lo guarda en el móvil.
 const PETRIX = [
+  // 31/12/2026: ¡nuevo! «Run in the Rain», la canción de Año Nuevo (sale la primera de la lista)
+  { id: "iVEg0DwZfUQ", url: "https://www.youtube.com/watch?v=iVEg0DwZfUQ", title: "Run in the Rain" },
   { id: "TPFsYeDfBkY", url: "https://youtu.be/TPFsYeDfBkY", title: "A Voz de Riazor" },
   { id: "Yicu98W0eZ0", url: "https://youtu.be/Yicu98W0eZ0", fb: "Canción del Petrix" },
   { id: "eNrvceIzD9Y", url: "https://youtu.be/eNrvceIzD9Y", fb: "Canción del Petrix" },
@@ -2483,6 +2523,63 @@ function showRuleta(then) {
   el.querySelector(".x").onclick = close;
 }
 document.addEventListener("click", (e) => { if (e.target.closest("[data-ruleta]")) showRuleta(); });
+// 31/12/2026: 🥂 ¡Feliz 2027! Desde el 1/1/2027 a las 0:01 sale a pantalla completa al abrir la app (solo La Porra), con el estreno
+// de «Run in the Rain» sonando, fuegos artificiales y lluvia. Sale en cada apertura hasta NY.until; la barra 🥂 de arriba lo vuelve a abrir.
+const NY = { from: Date.parse("2027-01-01T00:01:00+01:00"), until: Date.parse("2027-01-07T00:00:00+01:00"), id: "iVEg0DwZfUQ", url: "https://www.youtube.com/watch?v=iVEg0DwZfUQ" };
+const nyOn = () => { const t = serverNow(); return t >= NY.from && t < NY.until; };
+function showAnoNuevo(then) {
+  if (document.querySelector(".ny")) return;
+  const C = ["#ffd23f", "#ff2d55", "#4fc3ff", "#7CFFB2", "#ff9bd2", "#ffffff"];
+  const fw = Array.from({ length: 9 }, (_, i) => `<i class="fw" style="--x:${8 + (i * 41) % 84}%;--y:${6 + (i * 29) % 38}%;--c:${C[i % C.length]};--d:${1.8 + (i % 4) * .35}s;--w:${(i * .43) % 2.2}s"></i>`).join("");
+  const wa = "https://wa.me/?text=" + encodeURIComponent("🚨 ¡YA EN YOUTUBE! 🚨\nRUN IN THE RAIN 🌧️🎸🔥\n▶️ " + NY.url + "\n🥂 ¡Feliz 2027! Que nada te pare.");
+  const el = document.createElement("div"); el.className = "ny quiet";
+  el.innerHTML = `<div class="rain"></div>${fw}<button class="x" type="button" aria-label="Cerrar">✕</button>
+    <div class="in">
+      <span class="tag">🚨 ¡Ya en YouTube! 🚨</span>
+      <p class="fel">🥂 ¡Feliz</p>
+      <h2 class="yr">2027!</h2>
+      <p class="ttl">Run in the Rain <span>🌧️🎸🔥</span></p>
+      <div class="vid"><div id="nyPl"></div></div>
+      <button class="snd" type="button">🔊 Toca y que suene a tope</button>
+      <p class="msg">🥂 <b>¡Feliz 2027!</b> Que nada te pare. Ni la lluvia, ni el VAR, ni la tortilla. 🔥</p>
+      <div class="row"><a class="yt" href="${NY.url}" target="_blank" rel="noopener">▶️ Verla en YouTube</a><a class="wa" href="${wa}" target="_blank" rel="noopener">📲 Pasarla por WhatsApp</a></div>
+      <button class="go" type="button">⚽ ¡A por el 2027!</button>
+    </div>`;
+  document.body.appendChild(el);
+  if (navigator.vibrate) try { navigator.vibrate([90, 50, 90, 50, 260]); } catch (e) {}
+  // confeti al entrar
+  const boom = () => { const em = ["🎉", "🥂", "🎊", "✨", "🍾", "🌧️", "🎸", "🔥", "⭐"];
+    for (let i = 0; i < 40; i++) { const c = document.createElement("i"); c.className = "cf"; c.textContent = em[i % em.length];
+      const a = Math.random() * Math.PI * 2, r = 110 + Math.random() * Math.min(innerWidth, innerHeight) * .55;
+      c.style.cssText = `--x:${Math.cos(a) * r}px;--y:${Math.sin(a) * r}px;--r:${(Math.random() * 720 - 360) | 0}deg;--s:${16 + Math.random() * 20}px;--d:${1.3 + Math.random() * 1.1}s`;
+      el.appendChild(c); setTimeout(() => c.remove(), 2700); } };
+  setTimeout(boom, 350); setTimeout(boom, 1100);
+  // que quepa entero sin bajar
+  const box = el.querySelector(".in");
+  const fit = () => { if (!el.isConnected) return window.removeEventListener("resize", fit); box.style.zoom = "";
+    const cs = getComputedStyle(el), av = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom), h = box.offsetHeight;
+    if (h > av) box.style.zoom = String(Math.max(.55, av / h)); };
+  fit(); window.addEventListener("resize", fit); setTimeout(fit, 300); if (document.fonts) document.fonts.ready.then(fit);
+  // el vídeo arranca solo; si el móvil no deja sonido sin tocar, arranca en silencio y al primer toque suena
+  let pl = null, done = false;
+  const check = () => { if (!pl || !pl.getPlayerState) return; try { el.classList.toggle("quiet", pl.isMuted() || pl.getPlayerState() !== 1); } catch (e) {} };
+  const sound = () => { if (!pl || !pl.unMute) return; try { pl.unMute(); pl.setVolume(100); pl.playVideo(); } catch (e) {} setTimeout(check, 600); };
+  el.addEventListener("click", (e) => { if (e.target.closest(".x,.go,a")) return; sound(); });
+  const tm = setInterval(check, 1500);
+  loadYT().then((YT) => {
+    if (!YT || done) return;
+    pl = new YT.Player("nyPl", { videoId: NY.id, playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1 },
+      events: {
+        onReady: () => { try { pl.unMute(); pl.setVolume(100); pl.playVideo(); } catch (e) {}
+          setTimeout(() => { try { if (pl.getPlayerState() !== 1) { pl.mute(); pl.playVideo(); } } catch (e) {} check(); }, 900); },
+        onStateChange: check } });
+  });
+  const close = () => { done = true; clearInterval(tm); try { pl && pl.stopVideo && pl.stopVideo(); pl && pl.destroy && pl.destroy(); } catch (e) {}
+    el.style.transition = "opacity .25s"; el.style.opacity = "0";
+    setTimeout(() => { el.remove(); if (then) then(); else if (S.data && S.data.me && S.data.me.profileDone) checkDuels(); }, 260); };
+  el.querySelector(".x").onclick = close; el.querySelector(".go").onclick = close;
+}
+document.addEventListener("click", (e) => { if (e.target.closest("[data-ny]")) showAnoNuevo(); });
 // 30/12/2026: 🎁 ¡Tienes un regalo de la liga! Peteiro os regala ZARPALIA. Sustituye a la ruleta de villancicos al abrir la app:
 // sale una caja de regalo que tiembla; al tocarla se abre, estalla el confeti y aparece el juego con su enlace.
 // Sale al abrir la app hasta que se le da a «¡Jugar ya!» (como mucho REGALO.aperturas veces por móvil) y la barra 🎁 de arriba lo vuelve a abrir.
@@ -2615,7 +2712,9 @@ function songBar() {
   if (LIGA_ID !== "1" || S.tab !== "jornada") return "";
   // 30/12/2026: la barra de la ruleta de villancicos se cambia por la del regalo de la liga (ZARPALIA)
   const bar = serverNow() < REGALO.until ? `<button class="songbar gift" data-regalo type="button"><span class="ic">🎁</span><span><b>¡Tienes un regalo de la liga!</b><small>Peteiro os hace un regalo… ¿qué habrá dentro? 👀</small></span><span class="pl">Abrir</span></button>` : "";
-  return bar + songList();
+  // 31/12/2026: del 1/1 (0:01) al 6/1, la barra 🥂 de Año Nuevo va la primera
+  const nyb = nyOn() ? `<button class="songbar ny2" data-ny type="button"><span class="ic">🥂</span><span><b>¡Feliz 2027! Run in the Rain</b><small>🚨 ¡Ya en YouTube! 🌧️🎸🔥 Que nada te pare</small></span><span class="pl">▶ Play</span></button>` : "";
+  return nyb + bar + songList();
 }
 /* ---------- Portada cómic «Cuentas claras y tortilla sin cebolla» (solo La Porra) ----------
    Gente cumplidora: la foto (en cómic) de los tres haciendo cuentas para pagar la tortilla, con los nombres de quienes la trajeron.
@@ -2658,8 +2757,10 @@ function showCondenados() {
 }
 function checkDuels() {
   // mientras suena el temazo a pantalla completa, el resto de pantallas esperan a que se cierre
-  if (document.querySelector(".song,.rul,.rgl")) return;
+  if (document.querySelector(".song,.rul,.rgl,.ny")) return;
   if (!S.data || !S.data.me || document.querySelector(".portada")) return;
+  // 31/12/2026: ¡Feliz 2027! al abrir la app desde el 1/1 a las 0:01 (cada apertura hasta NY.until); al cerrarlo sigue el regalo
+  if (LIGA_ID === "1" && !S.nyShown && S.data.me.profileDone && nyOn() && !document.querySelector(".duel,.heist,.champ,.final,.sheet-bg,.tort-show,.call,.cnd")) { S.nyShown = true; showAnoNuevo(); return; }
   // nuevo temazo: a pantalla completa nada más abrir la app, las SONG.aperturas primeras veces (solo La Porra)
   if (LIGA_ID === "1" && !S.songShown && S.data.me.profileDone && !document.querySelector(".duel,.heist,.champ,.final,.sheet-bg,.tort-show,.call,.cnd")) {
     // 30/12/2026: al abrir la app sale el regalo de la liga (ZARPALIA) en vez de la ruleta de villancicos
@@ -3198,7 +3299,7 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catc
 window.addEventListener("hashchange", () => { const t = location.hash.slice(1); if (t && t !== S.tab) { S.tab = t; render(); } });
 // al volver a la app tras más de 5 min fuera cuenta como abrirla otra vez: los villancicos vuelven a salir a pantalla completa
 let hiddenAt = 0;
-document.addEventListener("visibilitychange", () => { if (document.hidden) { hiddenAt = Date.now(); if (S.flushSaves) S.flushSaves(); } else { if (hiddenAt && Date.now() - hiddenAt > 5 * 60e3) S.songShown = false; refresh(true); } });
+document.addEventListener("visibilitychange", () => { if (document.hidden) { hiddenAt = Date.now(); if (S.flushSaves) S.flushSaves(); } else { if (hiddenAt && Date.now() - hiddenAt > 5 * 60e3) { S.songShown = false; S.nyShown = false; } refresh(true); } });
 // Cada 30 s: refresca contadores; si un partido acaba de cerrar o empezar, vuelve a pedir datos
 let lastSig = "";
 setInterval(() => {
