@@ -745,6 +745,8 @@ h2.sec .chip{font-family:Barlow;letter-spacing:0;text-transform:none}
 .hwyb .tx em{font-style:normal;color:#ffd23f;font:700 12px/1.3 Inter,sans-serif}
 .hwyb .cta{flex:none;padding:10px 12px;border-radius:999px;background:linear-gradient(180deg,#9ff3ff,#4fc3ff);color:#14063a;font:900 14px/1 Inter,sans-serif;white-space:nowrap}
 @keyframes hwybShine{0%,60%{left:-60%}100%{left:130%}}
+.zarb{background:linear-gradient(120deg,#0b3d6b 0%,#0f1f4a 55%,#1d1458 100%);border-color:rgba(255,210,63,.5);box-shadow:0 0 22px rgba(255,210,63,.2)}
+.zarb .cta{background:linear-gradient(180deg,#fff27a,#ffd23f);color:#1d1458}
 .combar{margin:0 0 12px;padding:9px 12px;border-radius:12px;font-size:14px;background:rgba(255,214,102,.07);border:1px solid rgba(255,214,102,.3);color:#fff}
 .combar b{color:var(--gold)}
 .lockmsg{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
@@ -1355,7 +1357,7 @@ function render() {
     <div class="brand"><h1>La <span>Porra</span></h1>${esMulti() ? `<button class="liga-sw" id="ligaSw" aria-label="Cambiar de grupo">👥 ${esc((d.liga && d.liga.name) || "La Porra")} <b>⇄</b></button>` : `<span class="liga-sw" style="cursor:default">👥 ${esc((d.liga && d.liga.name) || "La Porra")}</span>`}</div>
     <button class="me-btn" id="meBtn" aria-label="Mi perfil">${avatar(d.me.name, d.me.photo)}</button>
   </div></header>
-  <main>${installBanner()}${songBar()}${body}${S.tab === "tabla" || S.tab === "jtabla" ? hwyBanner() : ""}</main>
+  <main>${installBanner()}${songBar()}${body}${S.tab === "tabla" || S.tab === "jtabla" ? hwyBanner() : ""}${S.tab === "jornada" ? zarBanner() : ""}</main>
   <nav class="tabs"><div class="in">${tabs.map(([k, l, ic]) => `<button data-tab="${k}" class="${S.tab === k ? "on" : ""}"><svg viewBox="0 0 24 24">${ic}</svg>${l}</button>`).join("")}</div></nav>`;
   bindMain();
 }
@@ -2689,6 +2691,11 @@ function showUltima() {
   el.querySelector(".x").onclick = () => close(false);
   el.querySelector(".go").onclick = () => close(true);
 }
+// Publi ZARPALIA (el juego de Peteiro): banner al final de los pronósticos, como el de HEADWAY.CO, en todas las ligas
+function zarBanner() {
+  return `<a class="hwyb zarb" href="https://zarpalia.pages.dev" target="_blank" rel="noopener"><span class="pb">Publi</span><span class="gl">⛵</span>
+    <span class="tx"><small>🎮 ¡Ya está aquí!</small><b>ZARPALIA</b><em>🌍 La vuelta al mundo sin levantarte del sofá</em></span><span class="cta">⛵ Jugar</span></a>`;
+}
 // Publi HEADWAY.CO (curso de inglés): banner al final de las clasificaciones, en todas las ligas
 function hwyBanner() {
   return `<a class="hwyb" href="https://headwayco.pages.dev" target="_blank" rel="noopener"><span class="pb">Publi</span><span class="gl">🌍</span>
@@ -2711,7 +2718,8 @@ function songList() {
 function songBar() {
   if (LIGA_ID !== "1" || S.tab !== "jornada") return "";
   // 30/12/2026: la barra de la ruleta de villancicos se cambia por la del regalo de la liga (ZARPALIA)
-  const bar = serverNow() < REGALO.until ? `<button class="songbar gift" data-regalo type="button"><span class="ic">🎁</span><span><b>¡Tienes un regalo de la liga!</b><small>Peteiro os hace un regalo… ¿qué habrá dentro? 👀</small></span><span class="pl">Abrir</span></button>` : "";
+  // 31/12/2026: la barra del regalo se quita (ZARPALIA pasa a banner al final de los pronósticos)
+  const bar = "";
   // 31/12/2026: del 1/1 (0:01) al 6/1, la barra 🥂 de Año Nuevo va la primera
   const nyb = nyOn() ? `<button class="songbar ny2" data-ny type="button"><span class="ic">🥂</span><span><b>¡Feliz 2027! Run in the Rain</b><small>🚨 ¡Ya en YouTube! 🌧️🎸🔥 Que nada te pare</small></span><span class="pl">▶ Play</span></button>` : "";
   return nyb + bar + songList();
@@ -2763,9 +2771,8 @@ function checkDuels() {
   if (LIGA_ID === "1" && !S.nyShown && S.data.me.profileDone && nyOn() && !document.querySelector(".duel,.heist,.champ,.final,.sheet-bg,.tort-show,.call,.cnd")) { S.nyShown = true; showAnoNuevo(); return; }
   // nuevo temazo: a pantalla completa nada más abrir la app, las SONG.aperturas primeras veces (solo La Porra)
   if (LIGA_ID === "1" && !S.songShown && S.data.me.profileDone && !document.querySelector(".duel,.heist,.champ,.final,.sheet-bg,.tort-show,.call,.cnd")) {
-    // 30/12/2026: al abrir la app sale el regalo de la liga (ZARPALIA) en vez de la ruleta de villancicos
-    S.songShown = true; let n = 0; try { n = Number(ls.get("porra_regalo_" + REGALO.id) || 0); } catch (e) {}
-    if (n < REGALO.aperturas && serverNow() < REGALO.until) { ls.set("porra_regalo_" + REGALO.id, String(n + 1)); showRegalo(); return; }
+    // 31/12/2026: el regalo de ZARPALIA ya no sale al abrir la app: ahora va como banner al final de los pronósticos (zarBanner)
+    S.songShown = true;
   }
   // portada cómic «Cuentas claras y tortilla sin cebolla»: cada vez que se abre la app hasta COND.until (solo La Porra)
   if (LIGA_ID === "1" && !S.condShown && S.data.me.profileDone && serverNow() < COND.until && !document.querySelector(".duel,.heist,.champ,.final,.sheet-bg,.tort-show,.call")) { S.condShown = true; if (showCondenados()) return; }
