@@ -1357,7 +1357,7 @@ function render() {
     <div class="brand"><h1>La <span>Porra</span></h1>${esMulti() ? `<button class="liga-sw" id="ligaSw" aria-label="Cambiar de grupo">👥 ${esc((d.liga && d.liga.name) || "La Porra")} <b>⇄</b></button>` : `<span class="liga-sw" style="cursor:default">👥 ${esc((d.liga && d.liga.name) || "La Porra")}</span>`}</div>
     <button class="me-btn" id="meBtn" aria-label="Mi perfil">${avatar(d.me.name, d.me.photo)}</button>
   </div></header>
-  <main>${installBanner()}${songBar()}${body}${S.tab === "tabla" || S.tab === "jtabla" ? hwyBanner() : ""}${S.tab === "jornada" ? zarBanner() : ""}</main>
+  <main>${installBanner()}${songBar()}${body}${hwyHere() ? hwyBanner() : ""}${S.tab === "jornada" ? zarBanner() : ""}</main>
   <nav class="tabs"><div class="in">${tabs.map(([k, l, ic]) => `<button data-tab="${k}" class="${S.tab === k ? "on" : ""}"><svg viewBox="0 0 24 24">${ic}</svg>${l}</button>`).join("")}</div></nav>`;
   bindMain();
 }
@@ -2696,6 +2696,8 @@ function zarBanner() {
   return `<a class="hwyb zarb" href="https://zarpalia.pages.dev" target="_blank" rel="noopener"><span class="pb">Publi</span><span class="gl">⛵</span>
     <span class="tx"><small>🎮 ¡Ya está aquí!</small><b>ZARPALIA</b><em>🌍 La vuelta al mundo sin levantarte del sofá</em></span><span class="cta">⛵ Jugar</span></a>`;
 }
+// 2/1/2027: el banner del curso de inglés va debajo de la clasificación de la tortilla; en las ligas sin tortilla sigue al final de las clasificaciones
+const hwyHere = () => (S.data && (!S.data.liga || S.data.liga.tortilla)) ? S.tab === "tortilla" : (S.tab === "tabla" || S.tab === "jtabla");
 // Publi HEADWAY.CO (curso de inglés): banner al final de las clasificaciones, en todas las ligas
 function hwyBanner() {
   return `<a class="hwyb" href="https://headwayco.pages.dev" target="_blank" rel="noopener"><span class="pb">Publi</span><span class="gl">🌍</span>
